@@ -83,16 +83,23 @@
         <button id="lvl-rdc" onclick="set3DFloor('rdc')" class="px-2.5 py-1 rounded-md border border-[var(--border)] cursor-pointer">RDC (0)</button>
         <button id="lvl-etage" onclick="set3DFloor('etage')" class="px-2.5 py-1 rounded-md border border-[var(--border)] cursor-pointer">1er étage (1)</button>
       </div>
-      <div class="flex items-center gap-3 flex-wrap">
-        <label class="flex items-center gap-1.5 cursor-pointer select-none">
+      <div class="flex items-center gap-2 flex-wrap">
+        <span class="text-[var(--muted-foreground)] font-medium">Projection :</span>
+        <button id="proj-iso" onclick="setProjection('iso')" class="px-2.5 py-1 rounded-md font-semibold bg-[var(--primary)] text-[var(--primary-foreground)] cursor-pointer">Isométrique</button>
+        <button id="proj-persp" onclick="setProjection('persp')" class="px-2.5 py-1 rounded-md border border-[var(--border)] cursor-pointer">Perspective</button>
+        <span class="text-[var(--muted-foreground)] font-medium ml-1">Angle :</span>
+        <button onclick="setIsoAngle('NO')" class="px-2 py-1 rounded-md border border-[var(--border)] hover:bg-[var(--secondary)] cursor-pointer" title="Nord-Ouest (façade garage)">NO</button>
+        <button onclick="setIsoAngle('NE')" class="px-2 py-1 rounded-md border border-[var(--border)] hover:bg-[var(--secondary)] cursor-pointer" title="Nord-Est">NE</button>
+        <button onclick="setIsoAngle('SE')" class="px-2 py-1 rounded-md border border-[var(--border)] hover:bg-[var(--secondary)] cursor-pointer" title="Sud-Est (façade jardin)">SE</button>
+        <button onclick="setIsoAngle('SO')" class="px-2 py-1 rounded-md border border-[var(--border)] hover:bg-[var(--secondary)] cursor-pointer" title="Sud-Ouest">SO</button>
+        <label class="flex items-center gap-1.5 cursor-pointer select-none ml-1">
           <input id="chk-xray" type="checkbox" onchange="toggle3DOption()" class="accent-[var(--primary)]" />
-          <span>Murs semi-transparents</span>
+          <span>Transparence</span>
         </label>
         <label class="flex items-center gap-1.5 cursor-pointer select-none">
           <input id="chk-furn" type="checkbox" checked onchange="toggle3DOption()" class="accent-[var(--primary)]" />
           <span>Mobilier</span>
         </label>
-        <button onclick="resetCamera()" class="px-2.5 py-1 rounded-md border border-[var(--border)] hover:bg-[var(--secondary)] cursor-pointer">Réinitialiser vue</button>
       </div>
     </div>
 
@@ -548,7 +555,8 @@ function build3DMeshes(data, explodeOffset = 0) {
 
 // ---------------- WEBGL 3D ORBIT VIEWER ----------------
 let gl = null, glProg = null, glBuffers = [];
-let state3D = { floor: "all", xray: false, furn: true, yaw: -2.32, pitch: 0.54, dist: 15.8, panX: 0, panY: 0 };
+const ISO_PITCH = Math.atan(1 / Math.SQRT2); // 35.264° exact isometric elevation
+let state3D = { floor: "all", proj: "iso", xray: false, furn: true, yaw: -Math.PI * 0.75, pitch: ISO_PITCH, dist: 16.5, panX: 0, panY: 0 };
 
 function initWebGL() {
   const canvas = document.getElementById("glcanvas");
@@ -654,6 +662,16 @@ function mat4Perspective(fovy, aspect, near, far) {
   return new Float32Array([f/aspect,0,0,0, 0,f,0,0, 0,0,(far+near)*nf,-1, 0,0,(2*far*near)*nf,0]);
 }
 
+function mat4Ortho(left, right, bottom, top, near, far) {
+  const lr = 1 / (left - right), bt = 1 / (bottom - top), nf = 1 / (near - far);
+  return new Float32Array([
+    -2 * lr, 0, 0, 0,
+    0, -2 * bt, 0, 0,
+    0, 0, 2 * nf, 0,
+    (left + right) * lr, (top + bottom) * bt, (far + near) * nf, 1
+  ]);
+}
+
 function mat4LookAt(eye, center, up) {
   let zx = eye[0]-center[0], zy = eye[1]-center[1], zz = eye[2]-center[2];
   let len = Math.hypot(zx,zy,zz) || 1; zx/=len; zy/=len; zz/=len;
@@ -692,12 +710,21 @@ function drawGL() {
   const cy = state3D.floor === "etage" ? 3.8 : (state3D.floor === "exploded" ? 3.4 : 2.3);
   const target = [4.48 + state3D.panX, cy + state3D.panY, 4.58];
   const cp = Math.cos(state3D.pitch), sp = Math.sin(state3D.pitch);
+  const camDist = state3D.proj === "iso" ? 32.0 : state3D.dist;
   const eye = [
-    target[0] + state3D.dist * cp * Math.cos(state3D.yaw),
-    target[1] + state3D.dist * sp,
-    target[2] + state3D.dist * cp * Math.sin(state3D.yaw)
+    target[0] + camDist * cp * Math.cos(state3D.yaw),
+    target[1] + camDist * sp,
+    target[2] + camDist * cp * Math.sin(state3D.yaw)
   ];
-  const mvp = mat4Mul(mat4Perspective(0.68, w / h, 0.2, 120.0), mat4LookAt(eye, target, [0, 1, 0]));
+  const aspect = w / h;
+  let projMat;
+  if (state3D.proj === "iso") {
+    const halfH = state3D.dist * 0.38;
+    projMat = mat4Ortho(-halfH * aspect, halfH * aspect, -halfH, halfH, 0.5, 120.0);
+  } else {
+    projMat = mat4Perspective(0.68, aspect, 0.2, 120.0);
+  }
+  const mvp = mat4Mul(projMat, mat4LookAt(eye, target, [0, 1, 0]));
 
   gl.useProgram(glProg);
   gl.uniformMatrix4fv(gl.getUniformLocation(glProg, "uMVP"), false, mvp);
@@ -783,8 +810,29 @@ function toggle3DOption() {
 }
 
 function resetCamera() {
-  state3D.yaw = -2.32; state3D.pitch = 0.54; state3D.dist = 15.8; state3D.panX = 0; state3D.panY = 0;
+  state3D.yaw = -Math.PI * 0.75; state3D.pitch = ISO_PITCH; state3D.dist = 16.5; state3D.panX = 0; state3D.panY = 0;
   drawGL();
+}
+
+function setProjection(mode) {
+  state3D.proj = mode;
+  for (const id of ["iso", "persp"]) {
+    const btn = document.getElementById("proj-" + id);
+    if (!btn) continue;
+    btn.className = id === mode
+      ? "px-2.5 py-1 rounded-md font-semibold bg-[var(--primary)] text-[var(--primary-foreground)] cursor-pointer"
+      : "px-2.5 py-1 rounded-md border border-[var(--border)] cursor-pointer";
+  }
+  drawGL();
+}
+
+function setIsoAngle(dir) {
+  const yaws = { NO: -Math.PI * 0.75, NE: -Math.PI * 0.25, SE: Math.PI * 0.25, SO: Math.PI * 0.75 };
+  state3D.yaw = yaws[dir] ?? -Math.PI * 0.75;
+  state3D.pitch = ISO_PITCH;
+  state3D.panX = 0;
+  state3D.panY = 0;
+  setProjection("iso");
 }
 
 // ---------------- 2D INTERACTIVE SVG PLAN ----------------

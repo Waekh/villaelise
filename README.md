@@ -2,6 +2,18 @@
 
 Reconstruction géométrique ouverte à l'échelle métrique exacte (`1 unité = 1,00 m`, emprise `8,96 m × 9,16 m`, 2 niveaux, ~`134 m²`) à partir du projet HomeByMe **Villa Elise** (`#16243071` / `AA7995ED-D944-4F14-9AF3-A51A2390B40B`).
 
+👉 **[Ouvrir le studio 3D isométrique / 2D en ligne (GitHub Pages)](https://waekh.github.io/villaelise/)**
+
+## Modélisation 3D isométrique
+
+| Façade Nord-Ouest (Garage & Porche) | Façade Sud-Est (Jardin) |
+| :---: | :---: |
+| ![Vue isométrique Nord-Ouest](./iso/iso-maison-nord-ouest.png) | ![Vue isométrique Sud-Est](./iso/iso-maison-sud-est.png) |
+
+![Planche coupes isométriques RDC et 1er étage](./iso/iso-planche.png)
+
+*(Généré par [`render_isometric.py`](./render_isometric.py) en projection orthographique isométrique vraie 45° / 35,264° : [`iso-maison-nord-ouest.png`](./iso/iso-maison-nord-ouest.png), [`iso-maison-sud-est.png`](./iso/iso-maison-sud-est.png), [`iso-rdc.png`](./iso/iso-rdc.png), [`iso-etage.png`](./iso/iso-etage.png), [`iso-planche.png`](./iso/iso-planche.png)).*
+
 ## Aperçu des plans 2D vectoriels
 
 | Rez-de-chaussée (`0`) | 1er étage (`1`) |
