@@ -1,0 +1,1194 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Villa Elise — Studio 3D/2D &amp; Pack d'Export</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root {
+      --background: #f8fafc;
+      --foreground: #0f172a;
+      --card: #ffffff;
+      --border: #e2e8f0;
+      --muted-foreground: #64748b;
+      --primary: #0f172a;
+      --primary-foreground: #ffffff;
+      --secondary: #f1f5f9;
+      --secondary-foreground: #1e293b;
+      --code-foreground: #0369a1;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --background: #0b1120;
+        --foreground: #f1f5f9;
+        --card: #111827;
+        --border: #1e293b;
+        --muted-foreground: #94a3b8;
+        --primary: #38bdf8;
+        --primary-foreground: #082f49;
+        --secondary: #1e293b;
+        --secondary-foreground: #e2e8f0;
+        --code-foreground: #7dd3fc;
+      }
+    }
+  </style>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased p-3 sm:p-5 space-y-4">
+  <!-- Header -->
+  <header class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+    <div class="min-w-0">
+      <div class="flex items-center gap-2 flex-wrap">
+        <h1 class="text-base sm:text-lg font-bold tracking-tight">Villa Elise — Studio 3D / CAO &amp; Exports</h1>
+        <span class="text-xs px-2 py-0.5 rounded-full bg-[var(--secondary)] text-[var(--secondary-foreground)] font-medium">8,96 × 9,16 m · 2 niveaux · 134 m²</span>
+      </div>
+      <p class="text-xs text-[var(--muted-foreground)] mt-1">Modèle reconstruit à l'échelle métrique exacte (1 unité = 1,00 m) depuis HomeByMe (#16243071)</p>
+    </div>
+    <div class="flex items-center gap-2 flex-wrap">
+      <button onclick="downloadFile('glb')" class="text-xs font-semibold px-3 py-1.5 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90 transition cursor-pointer">
+        ⬇ Modèle 3D (.glb)
+      </button>
+      <button onclick="downloadFile('dxf')" class="text-xs font-semibold px-3 py-1.5 rounded-lg bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)] hover:opacity-90 transition cursor-pointer">
+        ⬇ Plans CAO (.dxf)
+      </button>
+      <button onclick="switchTab('exports')" class="text-xs font-medium px-3 py-1.5 rounded-lg border border-[var(--border)] hover:bg-[var(--secondary)] transition cursor-pointer">
+        Tous les fichiers (8)
+      </button>
+    </div>
+  </header>
+
+  <!-- Navigation Tabs -->
+  <nav class="flex items-center gap-1.5 overflow-x-auto whitespace-nowrap border-b border-[var(--border)] pb-2">
+    <button id="tab-btn-3d" onclick="switchTab('3d')" class="text-xs font-semibold px-3 py-1.5 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] cursor-pointer">
+      Vue 3D Interactive
+    </button>
+    <button id="tab-btn-2d" onclick="switchTab('2d')" class="text-xs font-medium px-3 py-1.5 rounded-lg text-[var(--muted-foreground)] hover:bg-[var(--secondary)] cursor-pointer">
+      Plans 2D Cotés (RDC &amp; R+1)
+    </button>
+    <button id="tab-btn-metres" onclick="switchTab('metres')" class="text-xs font-medium px-3 py-1.5 rounded-lg text-[var(--muted-foreground)] hover:bg-[var(--secondary)] cursor-pointer">
+      Métrés &amp; Équipements (42)
+    </button>
+    <button id="tab-btn-exports" onclick="switchTab('exports')" class="text-xs font-medium px-3 py-1.5 rounded-lg text-[var(--muted-foreground)] hover:bg-[var(--secondary)] cursor-pointer">
+      Télécharger le Pack
+    </button>
+  </nav>
+
+  <!-- TAB 1: 3D VIEWER -->
+  <section id="panel-3d" class="space-y-3">
+    <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3 flex flex-wrap items-center justify-between gap-2 text-xs">
+      <div class="flex items-center gap-1.5 flex-wrap">
+        <span class="text-[var(--muted-foreground)] font-medium mr-1">Niveau :</span>
+        <button id="lvl-all" onclick="set3DFloor('all')" class="px-2.5 py-1 rounded-md font-semibold bg-[var(--primary)] text-[var(--primary-foreground)] cursor-pointer">Maison complète</button>
+        <button id="lvl-exploded" onclick="set3DFloor('exploded')" class="px-2.5 py-1 rounded-md border border-[var(--border)] cursor-pointer">Vue éclatée</button>
+        <button id="lvl-rdc" onclick="set3DFloor('rdc')" class="px-2.5 py-1 rounded-md border border-[var(--border)] cursor-pointer">RDC (0)</button>
+        <button id="lvl-etage" onclick="set3DFloor('etage')" class="px-2.5 py-1 rounded-md border border-[var(--border)] cursor-pointer">1er étage (1)</button>
+      </div>
+      <div class="flex items-center gap-3 flex-wrap">
+        <label class="flex items-center gap-1.5 cursor-pointer select-none">
+          <input id="chk-xray" type="checkbox" onchange="toggle3DOption()" class="accent-[var(--primary)]" />
+          <span>Murs semi-transparents</span>
+        </label>
+        <label class="flex items-center gap-1.5 cursor-pointer select-none">
+          <input id="chk-furn" type="checkbox" checked onchange="toggle3DOption()" class="accent-[var(--primary)]" />
+          <span>Mobilier</span>
+        </label>
+        <button onclick="resetCamera()" class="px-2.5 py-1 rounded-md border border-[var(--border)] hover:bg-[var(--secondary)] cursor-pointer">Réinitialiser vue</button>
+      </div>
+    </div>
+
+    <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl overflow-hidden relative">
+      <canvas id="glcanvas" class="w-full block cursor-grab active:cursor-grabbing" style="height: 460px;"></canvas>
+      <div class="absolute bottom-2.5 left-3 right-3 flex flex-wrap items-center justify-between gap-2 pointer-events-none text-xs">
+        <span class="px-2.5 py-1 rounded-md bg-[var(--card)] border border-[var(--border)] text-[var(--muted-foreground)] opacity-90">
+          Glisser : orbiter · Molette : zoomer · Maj+Glisser : déplacer
+        </span>
+        <span id="gl-stats" class="px-2.5 py-1 rounded-md bg-[var(--card)] border border-[var(--border)] font-mono text-[var(--muted-foreground)] opacity-90"></span>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 2: 2D VECTOR FLOOR PLANS -->
+  <section id="panel-2d" class="hidden space-y-3">
+    <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3 flex flex-wrap items-center justify-between gap-2 text-xs">
+      <div class="flex items-center gap-1.5 flex-wrap">
+        <button id="plan-btn-rdc" onclick="set2DFloor('rdc')" class="px-3 py-1 rounded-md font-semibold bg-[var(--primary)] text-[var(--primary-foreground)] cursor-pointer">Rez-de-chaussée (0)</button>
+        <button id="plan-btn-etage" onclick="set2DFloor('etage')" class="px-3 py-1 rounded-md border border-[var(--border)] cursor-pointer">1er étage (1)</button>
+      </div>
+      <div class="flex items-center gap-3 flex-wrap">
+        <label class="flex items-center gap-1.5 cursor-pointer select-none">
+          <input id="chk-2d-dims" type="checkbox" checked onchange="render2D()" class="accent-[var(--primary)]" />
+          <span>Cotes</span>
+        </label>
+        <label class="flex items-center gap-1.5 cursor-pointer select-none">
+          <input id="chk-2d-furn" type="checkbox" checked onchange="render2D()" class="accent-[var(--primary)]" />
+          <span>Mobilier</span>
+        </label>
+        <button onclick="downloadCurrentSVG()" class="px-2.5 py-1 rounded-md bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)] font-medium cursor-pointer">
+          ⬇ Exporter ce plan (.svg)
+        </button>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-3">
+      <div id="svg-container" class="lg:col-span-2 bg-[var(--card)] border border-[var(--border)] rounded-xl p-3 overflow-x-auto flex justify-center"></div>
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3 text-xs">
+        <div class="border-b border-[var(--border)] pb-2">
+          <div class="text-[var(--muted-foreground)] uppercase tracking-wider font-semibold">Inspection pièce</div>
+          <div id="room-detail-title" class="text-sm font-bold mt-0.5">Survolez ou cliquez une pièce</div>
+        </div>
+        <div id="room-detail-body" class="space-y-2 text-[var(--muted-foreground)]">
+          <p>Chaque polygone possède un identifiant sémantique (<code class="text-[var(--code-foreground)]">id="room-..."</code>) directement exploitable dans <strong>Home Assistant (ha-floorplan)</strong>, Inkscape ou Illustrator.</p>
+        </div>
+        <div class="border-t border-[var(--border)] pt-2 space-y-1">
+          <div class="font-semibold text-[var(--foreground)]">Légende architecturale</div>
+          <div class="flex items-center gap-2"><span class="inline-block w-4 h-2.5 rounded-sm" style="background:#1e293b"></span> Murs porteurs extérieurs (26 cm)</div>
+          <div class="flex items-center gap-2"><span class="inline-block w-4 h-1.5 rounded-sm" style="background:#334155"></span> Refends &amp; cloisons (8–10 cm)</div>
+          <div class="flex items-center gap-2"><span class="inline-block w-4 h-2 rounded-sm border" style="background:#e0f2fe;border-color:#0284c7"></span> Fenêtres &amp; baies vitrées</div>
+          <div class="flex items-center gap-2"><span class="inline-block w-4 h-1 rounded-sm" style="background:#0f766e"></span> Portes à galandage / coulissantes</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 3: METRES & INVENTORY -->
+  <section id="panel-metres" class="hidden space-y-4">
+    <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3">
+        <div class="text-[var(--muted-foreground)]">Surface habitable / utile</div>
+        <div class="text-base font-bold mt-1">134,0 m²</div>
+      </div>
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3">
+        <div class="text-[var(--muted-foreground)]">Surface cumulée des murs</div>
+        <div class="text-base font-bold mt-1" id="stat-walls-total">359,0 m²</div>
+      </div>
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3">
+        <div class="text-[var(--muted-foreground)]">Menuiseries &amp; ouvertures</div>
+        <div class="text-base font-bold mt-1">25 ouvertures</div>
+      </div>
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3">
+        <div class="text-[var(--muted-foreground)]">Catalogue HomeByMe</div>
+        <div class="text-base font-bold mt-1">42 équipements</div>
+      </div>
+    </div>
+
+    <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-2 overflow-x-auto">
+      <h2 class="text-sm font-bold">Métrés détaillés par pièce (Sol &amp; Murs — base chiffrage peinture / revêtements)</h2>
+      <table class="w-full text-xs text-left border-collapse">
+        <thead>
+          <tr class="border-b border-[var(--border)] text-[var(--muted-foreground)]">
+            <th class="py-2 pr-3">Niveau</th>
+            <th class="py-2 pr-3">Pièce (HomeByMe)</th>
+            <th class="py-2 pr-3">Affectation</th>
+            <th class="py-2 pr-3 text-right">Surface sol</th>
+            <th class="py-2 text-right">Surface murs</th>
+          </tr>
+        </thead>
+        <tbody id="rooms-tbody"></tbody>
+      </table>
+    </div>
+
+    <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-2 overflow-x-auto">
+      <h2 class="text-sm font-bold">Inventaire des produits &amp; matériaux extraits du projet</h2>
+      <table class="w-full text-xs text-left border-collapse">
+        <thead>
+          <tr class="border-b border-[var(--border)] text-[var(--muted-foreground)]">
+            <th class="py-2 pr-3">Catégorie</th>
+            <th class="py-2 pr-3">Marque</th>
+            <th class="py-2 pr-3">Désignation</th>
+            <th class="py-2 text-right">Qté</th>
+          </tr>
+        </thead>
+        <tbody id="products-tbody"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- TAB 4: DIRECT DOWNLOADS -->
+  <section id="panel-exports" class="hidden space-y-3">
+    <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
+      <div>
+        <h2 class="text-sm font-bold">Téléchargement direct des fichiers ouverts</h2>
+        <p class="text-xs text-[var(--muted-foreground)] mt-0.5">Cliquez sur un format ci-dessous pour enregistrer le fichier directement sur votre ordinateur. Tous les fichiers sont aussi présents dans le dossier <code class="text-[var(--code-foreground)]">./</code>.</p>
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs" id="export-cards"></div>
+    </div>
+  </section>
+
+<script>
+const VILLA_DATA = {
+  project: {
+    name: "Villa Elise", slug: "villa-elise-2", author: "tino.geek",
+    homebyme_id: 16243071, homebyme_uuid: "AA7995ED-D944-4F14-9AF3-A51A2390B40B",
+    units: "meters", envelope: { width_x: 8.96, depth_y: 9.16, total_height_z: 5.40 },
+    reported_total_surface_m2: 134.0
+  },
+  levels: [
+    { id: "rdc", index: 0, name: "Rez-de-chaussée", elevation_z: 0.00, wall_height: 2.50, slab_thickness: 0.20 },
+    { id: "etage", index: 1, name: "1er étage", elevation_z: 2.70, wall_height: 2.50, slab_thickness: 0.20 }
+  ],
+  walls: [
+    { id: "rdc_ext_north_main", level: "rdc", kind: "exterior", p1: [2.00, 0.13], p2: [8.96, 0.13], thickness: 0.26, height: 2.50,
+      openings: [{ id: "op_garage_door", type: "garage_door", offset: 3.49, width: 2.32, sill: 0.00, height: 2.10, label: "Porte garage sectionnelle" }] },
+    { id: "rdc_ext_porch_east", level: "rdc", kind: "exterior", p1: [2.13, 0.26], p2: [2.13, 1.60], thickness: 0.26, height: 2.50, openings: [] },
+    { id: "rdc_ext_porch_south", level: "rdc", kind: "exterior", p1: [0.00, 1.73], p2: [2.26, 1.73], thickness: 0.26, height: 2.50,
+      openings: [{ id: "op_front_door", type: "door", offset: 0.90, width: 0.84, sill: 0.00, height: 2.15, label: "Porte d'entrée" }] },
+    { id: "rdc_ext_west", level: "rdc", kind: "exterior", p1: [0.13, 1.86], p2: [0.13, 9.16], thickness: 0.26, height: 2.50,
+      openings: [
+        { id: "op_rdc_w1", type: "window", offset: 0.37, width: 1.16, sill: 1.00, height: 1.15, label: "Fenêtre Entrée" },
+        { id: "op_rdc_w2", type: "window", offset: 2.37, width: 0.61, sill: 1.15, height: 1.00, label: "Fenêtre Buanderie" }
+      ] },
+    { id: "rdc_ext_east", level: "rdc", kind: "exterior", p1: [8.83, 0.26], p2: [8.83, 9.16], thickness: 0.26, height: 2.50,
+      openings: [{ id: "op_rdc_e1", type: "french_window", offset: 3.57, width: 1.49, sill: 0.00, height: 2.15, label: "Baie vitrée Est" }] },
+    { id: "rdc_ext_south", level: "rdc", kind: "exterior", p1: [0.26, 9.03], p2: [8.70, 9.03], thickness: 0.26, height: 2.50,
+      openings: [
+        { id: "op_rdc_s1", type: "window", offset: 0.14, width: 0.60, sill: 1.40, height: 0.75, label: "Châssis douche" },
+        { id: "op_rdc_s2", type: "french_window", offset: 2.34, width: 1.30, sill: 0.00, height: 2.15, label: "Porte-fenêtre Suite" },
+        { id: "op_rdc_s3", type: "door_glass", offset: 5.21, width: 0.99, sill: 0.00, height: 2.15, label: "Porte vitrée Cuisine RDC" },
+        { id: "op_rdc_s4", type: "window", offset: 6.37, width: 1.51, sill: 0.95, height: 1.20, label: "Fenêtre Cuisine RDC" }
+      ] },
+    { id: "rdc_int_spine", level: "rdc", kind: "interior", p1: [4.55, 0.26], p2: [4.55, 8.90], thickness: 0.10, height: 2.50,
+      openings: [{ id: "op_rdc_garage_access", type: "door", offset: 2.69, width: 0.80, sill: 0.00, height: 2.04, label: "Porte Entrée-Studio" }] },
+    { id: "rdc_int_stair_west", level: "rdc", kind: "interior", p1: [3.32, 1.80], p2: [3.32, 3.88], thickness: 0.08, height: 2.50,
+      openings: [{ id: "op_rdc_hall_pass", type: "open_pass", offset: 1.15, width: 0.80, sill: 0.00, height: 2.20, label: "Passage dégagement" }] },
+    { id: "rdc_int_placard_north", level: "rdc", kind: "interior", p1: [0.26, 3.42], p2: [2.65, 3.42], thickness: 0.08, height: 2.50,
+      openings: [{ id: "op_rdc_placard", type: "sliding_door", offset: 0.20, width: 1.95, sill: 0.00, height: 2.04, label: "Façade placard entrée" }] },
+    { id: "rdc_int_placard_east", level: "rdc", kind: "interior", p1: [2.65, 3.42], p2: [2.65, 3.92], thickness: 0.08, height: 2.50, openings: [] },
+    { id: "rdc_int_buanderie_north", level: "rdc", kind: "interior", p1: [0.26, 3.92], p2: [3.36, 3.92], thickness: 0.08, height: 2.50, openings: [] },
+    { id: "rdc_int_buanderie_east", level: "rdc", kind: "interior", p1: [3.32, 3.92], p2: [3.32, 6.32], thickness: 0.08, height: 2.50,
+      openings: [{ id: "op_rdc_buanderie", type: "sliding_door", offset: 0.70, width: 1.03, sill: 0.00, height: 2.04, label: "Galandage Eclisse 103x204" }] },
+    { id: "rdc_int_suite_north", level: "rdc", kind: "interior", p1: [0.26, 6.32], p2: [4.50, 6.32], thickness: 0.08, height: 2.50,
+      openings: [{ id: "op_rdc_suite", type: "door", offset: 3.18, width: 0.89, sill: 0.00, height: 2.04, label: "Porte Suite RDC" }] },
+    { id: "rdc_int_wc_south", level: "rdc", kind: "interior", p1: [0.26, 7.42], p2: [1.16, 7.42], thickness: 0.08, height: 2.50, openings: [] },
+    { id: "rdc_int_wc_east", level: "rdc", kind: "interior", p1: [1.16, 6.36], p2: [1.16, 7.42], thickness: 0.08, height: 2.50,
+      openings: [{ id: "op_rdc_wc", type: "door", offset: 0.15, width: 0.73, sill: 0.00, height: 2.04, label: "Porte WC RDC" }] },
+    { id: "rdc_int_room9_south", level: "rdc", kind: "interior", p1: [4.60, 2.81], p2: [5.35, 2.81], thickness: 0.08, height: 2.50, openings: [] },
+    { id: "rdc_int_room9_east", level: "rdc", kind: "interior", p1: [5.35, 0.26], p2: [5.35, 2.81], thickness: 0.06, height: 2.50,
+      openings: [{ id: "op_rdc_agem1", type: "sliding_door", offset: 0.20, width: 2.15, sill: 0.00, height: 2.20, label: "Portes dressing Agem 1" }] },
+    { id: "rdc_int_room10_north", level: "rdc", kind: "interior", p1: [4.60, 4.30], p2: [5.28, 4.30], thickness: 0.08, height: 2.50, openings: [] },
+    { id: "rdc_int_room10_east", level: "rdc", kind: "interior", p1: [5.28, 4.30], p2: [5.28, 7.22], thickness: 0.06, height: 2.50,
+      openings: [{ id: "op_rdc_agem2", type: "sliding_door", offset: 0.25, width: 2.40, sill: 0.00, height: 2.20, label: "Portes dressing Agem 2" }] },
+    { id: "rdc_int_kitchen_north", level: "rdc", kind: "interior", p1: [4.60, 7.22], p2: [8.70, 7.22], thickness: 0.08, height: 2.50,
+      openings: [{ id: "op_rdc_kitchen_open", type: "open_pass", offset: 1.00, width: 1.79, sill: 0.00, height: 2.15, label: "Ouverture Cuisine RDC" }] },
+
+    { id: "r1_ext_north", level: "etage", kind: "exterior", p1: [0.00, 0.13], p2: [8.96, 0.13], thickness: 0.26, height: 2.50,
+      openings: [
+        { id: "op_r1_n1", type: "window", offset: 0.95, width: 1.00, sill: 1.05, height: 1.10, label: "Fenêtre Cuisine R+1" },
+        { id: "op_r1_n2", type: "window", offset: 3.49, width: 0.88, sill: 1.05, height: 1.10, label: "Fenêtre Escalier" },
+        { id: "op_r1_n3", type: "french_window", offset: 5.74, width: 1.80, sill: 0.10, height: 2.05, label: "Baie Salle à manger" }
+      ] },
+    { id: "r1_ext_west", level: "etage", kind: "exterior", p1: [0.13, 0.26], p2: [0.13, 9.16], thickness: 0.26, height: 2.50,
+      openings: [{ id: "op_r1_w1", type: "window", offset: 3.14, width: 0.60, sill: 1.25, height: 0.90, label: "Fenêtre Salle de bain" }] },
+    { id: "r1_ext_east", level: "etage", kind: "exterior", p1: [8.83, 0.26], p2: [8.83, 9.16], thickness: 0.26, height: 2.50,
+      openings: [{ id: "op_r1_e1", type: "window", offset: 0.53, width: 0.72, sill: 0.95, height: 1.20, label: "Fenêtre Est Séjour" }] },
+    { id: "r1_ext_south", level: "etage", kind: "exterior", p1: [0.26, 9.03], p2: [8.70, 9.03], thickness: 0.26, height: 2.50,
+      openings: [
+        { id: "op_r1_s1", type: "window", offset: 0.64, width: 1.80, sill: 0.90, height: 1.25, label: "Fenêtre Bureau / Ch. 2" },
+        { id: "op_r1_s2", type: "french_window", offset: 3.86, width: 1.40, sill: 0.00, height: 2.15, label: "Porte-fenêtre Chambre 1" },
+        { id: "op_r1_s3", type: "french_window", offset: 6.48, width: 1.40, sill: 0.00, height: 2.15, label: "Porte-fenêtre Chambre 2" }
+      ] },
+    { id: "r1_int_left_spine", level: "etage", kind: "interior", p1: [3.29, 0.26], p2: [3.29, 8.90], thickness: 0.10, height: 2.50,
+      openings: [
+        { id: "op_r1_kitchen_pass", type: "open_pass", offset: 1.67, width: 0.90, sill: 0.00, height: 2.20, label: "Ouverture Cuisine" },
+        { id: "op_r1_bath_door", type: "sliding_door", offset: 2.92, width: 0.83, sill: 0.00, height: 2.04, label: "Galandage verre Eclisse 83x204" },
+        { id: "op_r1_wc_door", type: "door", offset: 3.92, width: 0.76, sill: 0.00, height: 2.04, label: "Porte WC R+1" },
+        { id: "op_r1_office_door", type: "door", offset: 4.92, width: 0.83, sill: 0.00, height: 2.04, label: "Porte Bureau / Ch. 2" }
+      ] },
+    { id: "r1_int_right_spine", level: "etage", kind: "interior", p1: [4.55, 0.26], p2: [4.55, 6.04], thickness: 0.10, height: 2.50,
+      openings: [{ id: "op_r1_living_open", type: "open_pass", offset: 1.69, width: 1.58, sill: 0.00, height: 2.30, label: "Ouverture Palier-Séjour" }] },
+    { id: "r1_int_bath_north", level: "etage", kind: "interior", p1: [0.26, 2.98], p2: [3.24, 2.98], thickness: 0.08, height: 2.50, openings: [] },
+    { id: "r1_int_wc_north", level: "etage", kind: "interior", p1: [1.84, 4.14], p2: [3.24, 4.14], thickness: 0.08, height: 2.50, openings: [] },
+    { id: "r1_int_wc_west", level: "etage", kind: "interior", p1: [1.84, 4.14], p2: [1.84, 4.98], thickness: 0.08, height: 2.50, openings: [] },
+    { id: "r1_int_bath_south", level: "etage", kind: "interior", p1: [0.26, 4.98], p2: [3.24, 4.98], thickness: 0.08, height: 2.50, openings: [] },
+    { id: "r1_int_bedroom_north", level: "etage", kind: "interior", p1: [3.34, 6.04], p2: [8.70, 6.04], thickness: 0.08, height: 2.50,
+      openings: [{ id: "op_r1_bedroom_door", type: "door", offset: 0.18, width: 0.88, sill: 0.00, height: 2.04, label: "Porte Chambre principale" }] },
+    { id: "r1_int_room8_north", level: "etage", kind: "interior", p1: [7.77, 5.05], p2: [8.70, 5.05], thickness: 0.08, height: 2.50, openings: [] },
+    { id: "r1_int_room8_west", level: "etage", kind: "interior", p1: [7.77, 5.05], p2: [7.77, 6.00], thickness: 0.08, height: 2.50, openings: [] },
+    { id: "r1_int_dressing_west", level: "etage", kind: "interior", p1: [8.22, 6.08], p2: [8.22, 8.90], thickness: 0.06, height: 2.50,
+      openings: [{ id: "op_r1_dressing_open", type: "open_pass", offset: 0.40, width: 2.00, sill: 0.00, height: 2.20, label: "Accès dressing chambre" }] }
+  ],
+  rooms: [
+    { id: "room-rdc-entree", level: "rdc", name: "Entrée", usage: "Entrée & Dégagement", area_m2: 12.99, wall_area_m2: 39.73, color: "#e8e6e1", label_pos: [3.90, 3.60],
+      polygon: [[0.26, 1.86], [2.26, 1.86], [2.26, 0.26], [4.50, 0.26], [4.50, 6.28], [3.36, 6.28], [3.36, 3.88], [2.69, 3.88], [2.69, 3.38], [0.26, 3.38]] },
+    { id: "room-rdc-placard", level: "rdc", name: "Placard entrée", usage: "Rangement", area_m2: 0.90, wall_area_m2: 6.20, color: "#dcd8d0", label_pos: [1.45, 3.65],
+      polygon: [[0.26, 3.46], [2.61, 3.46], [2.61, 3.88], [0.26, 3.88]] },
+    { id: "room-rdc-buanderie", level: "rdc", name: "Buanderie", usage: "Buanderie / Cellier", area_m2: 6.87, wall_area_m2: 21.40, color: "#e3e5e8", label_pos: [1.80, 5.15],
+      polygon: [[0.26, 3.96], [3.28, 3.96], [3.28, 6.28], [0.26, 6.28]] },
+    { id: "room-rdc-wc", level: "rdc", name: "WC RDC", usage: "Sanitaires", area_m2: 0.80, wall_area_m2: 8.50, color: "#dde6ed", label_pos: [0.71, 6.90],
+      polygon: [[0.26, 6.36], [1.12, 6.36], [1.12, 7.38], [0.26, 7.38]] },
+    { id: "room-rdc-suite", level: "rdc", name: "Suite", usage: "Suite parentale / Bureau RDC", area_m2: 9.41, wall_area_m2: 29.13, color: "#ede8df", label_pos: [2.85, 7.80],
+      polygon: [[1.20, 6.36], [4.50, 6.36], [4.50, 8.90], [0.26, 8.90], [0.26, 7.46], [1.20, 7.46]] },
+    { id: "room-rdc-garage", level: "rdc", name: "Garage", usage: "Garage aménagé / Atelier", area_m2: 19.17, wall_area_m2: 21.50, color: "#eceae4", label_pos: [6.90, 3.60],
+      polygon: [[5.38, 0.26], [8.70, 0.26], [8.70, 5.05], [6.50, 5.05], [6.50, 7.18], [5.31, 7.18], [5.31, 4.26], [4.60, 4.26], [4.60, 2.85], [5.38, 2.85]] },
+    { id: "room-rdc-living", level: "rdc", name: "Living room RDC", usage: "Coin salon RDC", area_m2: 4.70, wall_area_m2: 9.46, color: "#eadcc9", label_pos: [7.60, 6.10],
+      polygon: [[6.50, 5.05], [8.70, 5.05], [8.70, 7.18], [6.50, 7.18]] },
+    { id: "room-rdc-room9", level: "rdc", name: "Dressing Nord", usage: "Dressing Agem", area_m2: 1.90, wall_area_m2: 11.20, color: "#dfd9ce", label_pos: [4.97, 1.55],
+      polygon: [[4.60, 0.26], [5.32, 0.26], [5.32, 2.77], [4.60, 2.77]] },
+    { id: "room-rdc-room10", level: "rdc", name: "Dressing Sud", usage: "Dressing Agem", area_m2: 1.60, wall_area_m2: 11.00, color: "#dfd9ce", label_pos: [4.94, 5.75],
+      polygon: [[4.60, 4.34], [5.25, 4.34], [5.25, 7.18], [4.60, 7.18]] },
+    { id: "room-rdc-kitchen", level: "rdc", name: "Kitchen RDC", usage: "Cuisine d'été / Studio", area_m2: 6.55, wall_area_m2: 21.06, color: "#e2e4e6", label_pos: [6.65, 8.10],
+      polygon: [[4.60, 7.26], [8.70, 7.26], [8.70, 8.90], [4.60, 8.90]] },
+
+    { id: "room-r1-kitchen", level: "etage", name: "Kitchen", usage: "Cuisine principale & Couloir", area_m2: 14.36, wall_area_m2: 45.91, color: "#dedbd6", label_pos: [2.05, 1.85],
+      polygon: [[0.26, 0.26], [3.24, 0.26], [3.24, 1.95], [4.50, 1.95], [4.50, 6.00], [3.34, 6.00], [3.34, 2.94], [0.26, 2.94]] },
+    { id: "room-r1-bathroom", level: "etage", name: "Bathroom", usage: "Salle de bain (baignoire)", area_m2: 4.40, wall_area_m2: 21.80, color: "#d7e3ea", label_pos: [1.55, 3.65],
+      polygon: [[0.26, 3.02], [3.24, 3.02], [3.24, 4.10], [1.80, 4.10], [1.80, 4.94], [0.26, 4.94]] },
+    { id: "room-r1-wc", level: "etage", name: "Bathroom 2 (WC)", usage: "WC indépendant étage", area_m2: 1.00, wall_area_m2: 10.20, color: "#cde0eb", label_pos: [2.54, 4.56],
+      polygon: [[1.88, 4.18], [3.24, 4.18], [3.24, 4.94], [1.88, 4.94]] },
+    { id: "room-r1-office", level: "etage", name: "Kitchen 2 (Bureau)", usage: "Bureau / Chambre d'amis", area_m2: 11.34, wall_area_m2: 29.92, color: "#e8cfa8", label_pos: [1.75, 6.95],
+      polygon: [[0.26, 5.02], [3.24, 5.02], [3.24, 8.90], [0.26, 8.90]] },
+    { id: "room-r1-living", level: "etage", name: "Living room", usage: "Séjour & Salle à manger", area_m2: 20.51, wall_area_m2: 32.15, color: "#ebd2a9", label_pos: [6.55, 3.15],
+      polygon: [[4.60, 0.26], [8.70, 0.26], [8.70, 5.01], [7.73, 5.01], [7.73, 6.00], [4.60, 6.00]] },
+    { id: "room-r1-room8", level: "etage", name: "Gaine / Rangement", usage: "Volume technique", area_m2: 0.90, wall_area_m2: 9.40, color: "#c8c3ba", label_pos: [8.23, 5.52],
+      polygon: [[7.81, 5.09], [8.70, 5.09], [8.70, 6.00], [7.81, 6.00]] },
+    { id: "room-r1-bedroom", level: "etage", name: "Bedroom", usage: "Chambre parentale", area_m2: 13.62, wall_area_m2: 26.97, color: "#dcc7b8", label_pos: [5.75, 7.50],
+      polygon: [[3.34, 6.08], [8.19, 6.08], [8.19, 8.90], [3.34, 8.90]] },
+    { id: "room-r1-dressing", level: "etage", name: "Dressing", usage: "Dressing chambre", area_m2: 1.20, wall_area_m2: 13.00, color: "#e5d5b5", label_pos: [8.45, 7.50],
+      polygon: [[8.25, 6.08], [8.70, 6.08], [8.70, 8.90], [8.25, 8.90]] }
+  ],
+  stairs: { bounds: { x1: 2.26, y1: 0.26, x2: 4.50, y2: 1.95 }, z_bottom: 0.0, z_top: 2.70, num_steps: 15 },
+  fixtures: [
+    { id: "fx_rdc_shower", level: "rdc", category: "sanitary", label: "Douche Suite", x: 0.28, y: 8.05, w: 1.40, d: 0.82, h: 0.12, color: "#f4f7f9" },
+    { id: "fx_rdc_wc", level: "rdc", category: "sanitary", label: "WC Optimo", x: 0.30, y: 6.80, w: 0.55, d: 0.38, h: 0.42, color: "#ffffff" },
+    { id: "fx_rdc_daybed", level: "rdc", category: "furniture", label: "Banquette / Lit Suite", x: 3.72, y: 7.40, w: 0.75, d: 1.30, h: 0.65, color: "#d6e4ea" },
+    { id: "fx_rdc_desk", level: "rdc", category: "furniture", label: "Bureau Studio RDC", x: 8.00, y: 2.65, w: 0.68, d: 1.50, h: 0.75, color: "#7b583b" },
+    { id: "fx_rdc_tv_unit", level: "rdc", category: "furniture", label: "Meuble TV RDC", x: 6.75, y: 6.72, w: 1.60, d: 0.42, h: 0.50, color: "#d5b488" },
+    { id: "fx_rdc_kitchen_L1", level: "rdc", category: "kitchen", label: "Linéaire Cuisine RDC Sud", x: 6.50, y: 8.28, w: 2.18, d: 0.60, h: 0.90, color: "#333333" },
+    { id: "fx_rdc_kitchen_L2", level: "rdc", category: "kitchen", label: "Retour Cuisine RDC Est", x: 8.08, y: 7.28, w: 0.60, d: 1.00, h: 0.90, color: "#333333" },
+    { id: "fx_rdc_buanderie_bench", level: "rdc", category: "storage", label: "Plan Buanderie", x: 1.50, y: 3.98, w: 1.75, d: 0.62, h: 0.90, color: "#454545" },
+    { id: "fx_r1_kitchen_north", level: "etage", category: "kitchen", label: "Plan Cuisine Nord", x: 0.86, y: 0.28, w: 2.35, d: 0.62, h: 0.90, color: "#2f2f2f" },
+    { id: "fx_r1_kitchen_west", level: "etage", category: "kitchen", label: "Plan Cuisine Ouest", x: 0.28, y: 0.28, w: 0.60, d: 2.62, h: 0.90, color: "#2f2f2f" },
+    { id: "fx_r1_bathtub", level: "etage", category: "sanitary", label: "Baignoire", x: 0.28, y: 4.22, w: 1.50, d: 0.70, h: 0.58, color: "#ffffff" },
+    { id: "fx_r1_vanity", level: "etage", category: "sanitary", label: "Meuble vasque", x: 0.60, y: 3.04, w: 0.90, d: 0.48, h: 0.85, color: "#ffffff" },
+    { id: "fx_r1_wc", level: "etage", category: "sanitary", label: "WC R+1", x: 1.92, y: 4.36, w: 0.54, d: 0.38, h: 0.42, color: "#ffffff" },
+    { id: "fx_r1_dining_table", level: "etage", category: "furniture", label: "Table Salle à manger Edie", x: 5.65, y: 0.95, w: 1.80, d: 0.92, h: 0.75, color: "#4a433d" },
+    { id: "fx_r1_piano", level: "etage", category: "furniture", label: "Piano droit", x: 8.20, y: 1.85, w: 0.48, d: 1.45, h: 1.18, color: "#262626" },
+    { id: "fx_r1_sofa_main", level: "etage", category: "furniture", label: "Canapé d'angle", x: 5.35, y: 2.95, w: 2.55, d: 1.05, h: 0.82, color: "#eae6e1" },
+    { id: "fx_r1_sofa_chaise", level: "etage", category: "furniture", label: "Méridienne Canapé", x: 6.95, y: 4.00, w: 0.95, d: 1.15, h: 0.82, color: "#eae6e1" },
+    { id: "fx_r1_tv_unit", level: "etage", category: "furniture", label: "Meuble TV Gautier Natura", x: 5.35, y: 5.56, w: 2.25, d: 0.42, h: 0.52, color: "#d9c29c" },
+    { id: "fx_r1_bed", level: "etage", category: "furniture", label: "Lit Sunberry 160×200", x: 5.30, y: 6.72, w: 2.05, d: 1.70, h: 0.58, color: "#cfd3dc" },
+    { id: "fx_r1_bed_desk", level: "etage", category: "furniture", label: "Bureau Chambre", x: 3.38, y: 6.90, w: 0.62, d: 1.10, h: 0.75, color: "#6e4e3a" },
+    { id: "fx_r1_office_sofa", level: "etage", category: "furniture", label: "Canapé-lit Bureau", x: 0.52, y: 7.42, w: 1.45, d: 1.35, h: 0.78, color: "#9b9d9e" },
+    { id: "fx_r1_office_desk", level: "etage", category: "furniture", label: "Grand Bureau double écran", x: 2.58, y: 6.25, w: 0.64, d: 2.40, h: 0.75, color: "#d7ad79" }
+  ],
+  products_catalog: [
+    { brand: "Eclisse", name: "Porte coulissante bois à galandage Syntesis® Line (103 × 204 cm)", qty: 1, category: "Menuiserie" },
+    { brand: "Eclisse", name: "Porte coulissante verre translucide Syntesis® Line (83 × 204 cm)", qty: 1, category: "Menuiserie" },
+    { brand: "Agem", name: "Portes de dressing coulissantes sur-mesure (700 € + 1 030 €)", qty: 2, category: "Menuiserie" },
+    { brand: "Woodupp", name: "Panneaux acoustiques muraux tasseaux bois (panel 01 à 15)", qty: 15, category: "Revêtement mural" },
+    { brand: "Castorama", name: "Pack WC Optimo", qty: 1, category: "Sanitaire" },
+    { brand: "Legrand", name: "Thermostat connecté Smarther", qty: 1, category: "Domotique" },
+    { brand: "Maisons du Monde", name: "Lit 160 × 200 cm Sunberry", qty: 1, category: "Mobilier" },
+    { brand: "Maisons du Monde", name: "Banquette 1 place gris anthracite NIO", qty: 1, category: "Mobilier" },
+    { brand: "Maisons du Monde", name: "Portant acacia massif noir et métal doré Jagger", qty: 1, category: "Mobilier" },
+    { brand: "Maisons du Monde", name: "Lampadaire 3 spots métal noir JOHNSON & Lampe DREAM", qty: 2, category: "Luminaire" },
+    { brand: "Gautier", name: "Meuble TV 2 portes 1 niche NATURA", qty: 1, category: "Mobilier" },
+    { brand: "Opendesk", name: "Table de repas Edie & Bureau Slim", qty: 2, category: "Mobilier" },
+    { brand: "Duehome", name: "Chaise de bureau Freshchair", qty: 1, category: "Mobilier" },
+    { brand: "Sony / Samsung", name: "TV 55\" 4K Bravia KD55X89J & Smart TV 55\" Series 6", qty: 2, category: "Multimédia" },
+    { brand: "Alinea / Sklum / CB2 / Crate&Barrel", name: "Décoration, rideau bambou Cirkel, plantes & cadres (10 réf.)", qty: 10, category: "Décoration" }
+  ]
+};
+
+const MATERIALS = {
+  wall_ext:    { rgba: [0.93, 0.92, 0.90, 1.0], roughness: 0.85, metallic: 0.0 },
+  wall_int:    { rgba: [0.97, 0.96, 0.94, 1.0], roughness: 0.80, metallic: 0.0 },
+  slab_rdc:    { rgba: [0.86, 0.84, 0.80, 1.0], roughness: 0.75, metallic: 0.0 },
+  slab_etage:  { rgba: [0.83, 0.72, 0.56, 1.0], roughness: 0.65, metallic: 0.0 },
+  driveway:    { rgba: [0.45, 0.46, 0.47, 1.0], roughness: 0.95, metallic: 0.0 },
+  frame_dark:  { rgba: [0.18, 0.19, 0.21, 1.0], roughness: 0.45, metallic: 0.2 },
+  door_panel:  { rgba: [0.88, 0.86, 0.83, 1.0], roughness: 0.55, metallic: 0.0 },
+  garage_door: { rgba: [0.82, 0.83, 0.85, 1.0], roughness: 0.50, metallic: 0.15 },
+  glass:       { rgba: [0.58, 0.78, 0.92, 0.35], roughness: 0.10, metallic: 0.05 },
+  stair_wood:  { rgba: [0.84, 0.74, 0.58, 1.0], roughness: 0.55, metallic: 0.0 },
+  furn_wood:   { rgba: [0.55, 0.39, 0.25, 1.0], roughness: 0.60, metallic: 0.0 },
+  furn_dark:   { rgba: [0.20, 0.20, 0.22, 1.0], roughness: 0.50, metallic: 0.05 },
+  furn_soft:   { rgba: [0.86, 0.84, 0.81, 1.0], roughness: 0.85, metallic: 0.0 },
+  sanitary:    { rgba: [0.97, 0.98, 0.99, 1.0], roughness: 0.25, metallic: 0.0 }
+};
+
+// ---------------- 3D MESH GENERATOR (Identical to Python pipeline) ----------------
+function createPart(name, material, levelTag, isFurn, isWall) {
+  return { name, material, levelTag, isFurn: !!isFurn, isWall: !!isWall, positions: [], normals: [], indices: [] };
+}
+
+function addQuad(part, p0, p1, p2, p3, n) {
+  const b = part.positions.length / 3;
+  part.positions.push(...p0, ...p1, ...p2, ...p3);
+  part.normals.push(...n, ...n, ...n, ...n);
+  part.indices.push(b, b + 1, b + 2, b, b + 2, b + 3);
+}
+
+function addBoxLocal(part, origin, uAxis, vAxis, wAxis, u0, u1, v0, v1, w0, w1) {
+  const cx = uAxis[1]*vAxis[2] - uAxis[2]*vAxis[1];
+  const cy = uAxis[2]*vAxis[0] - uAxis[0]*vAxis[2];
+  const cz = uAxis[0]*vAxis[1] - uAxis[1]*vAxis[0];
+  const det = cx*wAxis[0] + cy*wAxis[1] + cz*wAxis[2];
+  let va = vAxis, va0 = v0, va1 = v1;
+  if (det < 0) { va = [-vAxis[0], -vAxis[1], -vAxis[2]]; va0 = -v1; va1 = -v0; }
+  const pt = (u, v, w) => [
+    origin[0] + u*uAxis[0] + v*va[0] + w*wAxis[0],
+    origin[1] + u*uAxis[1] + v*va[1] + w*wAxis[1],
+    origin[2] + u*uAxis[2] + v*va[2] + w*wAxis[2]
+  ];
+  const neg = a => [-a[0], -a[1], -a[2]];
+  const p000 = pt(u0,va0,w0), p100 = pt(u1,va0,w0), p110 = pt(u1,va1,w0), p010 = pt(u0,va1,w0);
+  const p001 = pt(u0,va0,w1), p101 = pt(u1,va0,w1), p111 = pt(u1,va1,w1), p011 = pt(u0,va1,w1);
+  addQuad(part, p000, p100, p101, p001, neg(va));
+  addQuad(part, p110, p010, p011, p111, va);
+  addQuad(part, p010, p000, p001, p011, neg(uAxis));
+  addQuad(part, p100, p110, p111, p101, uAxis);
+  addQuad(part, p001, p101, p111, p011, wAxis);
+  addQuad(part, p010, p110, p100, p000, neg(wAxis));
+}
+
+function addAABBPlan(part, x1, y1, x2, y2, z1, z2) {
+  addBoxLocal(part, [0,0,0], [1,0,0], [0,1,0], [0,0,1],
+    Math.min(x1,x2), Math.max(x1,x2), Math.min(z1,z2), Math.max(z1,z2), Math.min(y1,y2), Math.max(y1,y2));
+}
+
+function build3DMeshes(data, explodeOffset = 0) {
+  const parts = new Map();
+  const getP = (name, mat, lvl, isFurn=false, isWall=false) => {
+    if (!parts.has(name)) parts.set(name, createPart(name, mat, lvl, isFurn, isWall));
+    return parts.get(name);
+  };
+  const zShift = lvl => (lvl === "etage" ? explodeOffset : 0);
+
+  const drive = getP("Ext_Allee_Parking", "driveway", "rdc");
+  addAABBPlan(drive, 0.0, -3.40, 8.96, 0.0, -0.06, 0.0);
+
+  const rdcSlab = getP("RDC_Dalle", "slab_rdc", "rdc");
+  addAABBPlan(rdcSlab, 2.00, 0.00, 8.96, 1.60, -0.20, 0.00);
+  addAABBPlan(rdcSlab, 0.00, 1.60, 8.96, 9.16, -0.20, 0.00);
+
+  const ze = zShift("etage");
+  const r1Slab = getP("Etage_Dalle", "slab_etage", "etage");
+  addAABBPlan(r1Slab, 0.00, 0.00, 3.34, 9.16, 2.50 + ze, 2.70 + ze);
+  addAABBPlan(r1Slab, 4.50, 0.00, 8.96, 9.16, 2.50 + ze, 2.70 + ze);
+  addAABBPlan(r1Slab, 3.34, 0.00, 4.50, 0.26, 2.50 + ze, 2.70 + ze);
+  addAABBPlan(r1Slab, 3.34, 1.95, 4.50, 9.16, 2.50 + ze, 2.70 + ze);
+
+  for (const wall of data.walls) {
+    const z0 = (wall.level === "rdc" ? 0.0 : 2.70) + zShift(wall.level);
+    const wh = wall.height, th = wall.thickness;
+    const [x1, y1] = wall.p1, [x2, y2] = wall.p2;
+    const dx = x2 - x1, dy = y2 - y1, len = Math.hypot(dx, dy);
+    if (len < 1e-4) continue;
+    const ux = dx / len, uy = dy / len;
+    const uA = [ux, 0, uy], vA = [uy, 0, -ux], wA = [0, 1, 0], orig = [x1, z0, y1];
+    const pref = wall.level === "rdc" ? "RDC" : "Etage";
+    const wpart = getP(`${pref}_${wall.kind === "exterior" ? "Murs_Ext" : "Cloisons"}`, wall.kind === "exterior" ? "wall_ext" : "wall_int", wall.level, false, true);
+    const fpart = getP(`${pref}_Menuiseries_Cadres`, "frame_dark", wall.level);
+    const dpart = getP(`${pref}_Portes`, "door_panel", wall.level);
+    const gpart = getP(`${pref}_Vitrages`, "glass", wall.level);
+
+    const ops = [...(wall.openings || [])].sort((a,b) => a.offset - b.offset);
+    let cur = 0;
+    for (const op of ops) {
+      const os = Math.max(cur, Math.min(len, op.offset));
+      const oe = Math.max(os, Math.min(len, op.offset + op.width));
+      if (os - cur > 0.005) addBoxLocal(wpart, orig, uA, vA, wA, cur, os, -th/2, th/2, 0, wh);
+      const sill = op.sill || 0, top = Math.min(wh, sill + (op.height || 2.04));
+      if (sill > 0.01) addBoxLocal(wpart, orig, uA, vA, wA, os, oe, -th/2, th/2, 0, sill);
+      if (wh - top > 0.01) addBoxLocal(wpart, orig, uA, vA, wA, os, oe, -th/2, th/2, top, wh);
+
+      const ow = oe - os;
+      if (["window", "french_window", "door_glass"].includes(op.type) && ow > 0.1) {
+        const ft = 0.045, fd = Math.min(0.08, th * 0.55);
+        addBoxLocal(fpart, orig, uA, vA, wA, os, oe, -fd/2, fd/2, sill, sill + ft);
+        addBoxLocal(fpart, orig, uA, vA, wA, os, oe, -fd/2, fd/2, top - ft, top);
+        addBoxLocal(fpart, orig, uA, vA, wA, os, os + ft, -fd/2, fd/2, sill + ft, top - ft);
+        addBoxLocal(fpart, orig, uA, vA, wA, oe - ft, oe, -fd/2, fd/2, sill + ft, top - ft);
+        if (ow >= 1.15) {
+          const mid = (os + oe) / 2;
+          addBoxLocal(fpart, orig, uA, vA, wA, mid - ft/2, mid + ft/2, -fd/2, fd/2, sill + ft, top - ft);
+        }
+        addBoxLocal(gpart, orig, uA, vA, wA, os + ft, oe - ft, -0.01, 0.01, sill + ft, top - ft);
+      } else if (op.type === "door" && ow > 0.1) {
+        const ft = 0.04;
+        addBoxLocal(fpart, orig, uA, vA, wA, os, os + ft, -th/2 - 0.01, th/2 + 0.01, 0, top);
+        addBoxLocal(fpart, orig, uA, vA, wA, oe - ft, oe, -th/2 - 0.01, th/2 + 0.01, 0, top);
+        addBoxLocal(fpart, orig, uA, vA, wA, os, oe, -th/2 - 0.01, th/2 + 0.01, top - ft, top);
+        addBoxLocal(dpart, orig, uA, vA, wA, os + ft, oe - ft, -0.02, 0.02, 0.01, top - ft);
+      } else if (op.type === "sliding_door" && ow > 0.1) {
+        addBoxLocal(dpart, orig, uA, vA, wA, os, os + ow * 0.55, -0.02, 0.02, 0.01, top);
+      } else if (op.type === "garage_door" && ow > 0.1) {
+        const gd = getP("RDC_Porte_Garage", "garage_door", "rdc");
+        const ph = (top - 0.02) / 4;
+        for (let i = 0; i < 4; i++) addBoxLocal(gd, orig, uA, vA, wA, os + 0.02, oe - 0.02, -0.03, 0.03, 0.02 + i*ph, 0.02 + (i+0.94)*ph);
+      }
+      cur = oe;
+    }
+    if (len - cur > 0.005) addBoxLocal(wpart, orig, uA, vA, wA, cur, len, -th/2, th/2, 0, wh);
+  }
+
+  const sp = getP("RDC_Escalier", "stair_wood", "rdc");
+  const dz = 2.70 / 15;
+  for (let i = 0; i < 5; i++) {
+    const ys = 1.85 - (i + 1) * 0.24;
+    addAABBPlan(sp, 2.28, ys, 3.22, ys + 0.26, (i + 0.2)*dz, (i + 1)*dz);
+  }
+  addAABBPlan(sp, 2.28, 0.28, 3.38, 0.88, 5*dz, 7*dz);
+  addAABBPlan(sp, 3.38, 0.28, 4.48, 0.88, 7*dz, 10*dz);
+  for (let j = 0; j < 5; j++) {
+    const i = 10 + j, ys = 0.88 + j * 0.214;
+    addAABBPlan(sp, 3.38, ys, 4.48, ys + 0.23, i*dz, (i + 1)*dz);
+  }
+
+  for (const fx of data.fixtures) {
+    const z0 = (fx.level === "rdc" ? 0.0 : 2.70) + zShift(fx.level);
+    const pref = fx.level === "rdc" ? "RDC" : "Etage";
+    const mat = fx.category === "sanitary" ? "sanitary" : (fx.category === "kitchen" ? "furn_dark" : (fx.id.includes("sofa") || fx.id.includes("bed") ? "furn_soft" : "furn_wood"));
+    const mp = getP(`${pref}_Mobilier_${fx.category}`, mat, fx.level, true, false);
+    addAABBPlan(mp, fx.x, fx.y, fx.x + fx.w, fx.y + fx.d, z0, z0 + fx.h);
+  }
+
+  return [...parts.values()].filter(p => p.indices.length > 0);
+}
+
+// ---------------- WEBGL 3D ORBIT VIEWER ----------------
+let gl = null, glProg = null, glBuffers = [];
+let state3D = { floor: "all", xray: false, furn: true, yaw: -2.32, pitch: 0.54, dist: 15.8, panX: 0, panY: 0 };
+
+function initWebGL() {
+  const canvas = document.getElementById("glcanvas");
+  gl = canvas.getContext("webgl", { antialias: true, alpha: false });
+  if (!gl) return;
+  gl.getExtension("OES_element_index_uint");
+
+  const vs = `
+    attribute vec3 aPos;
+    attribute vec3 aNrm;
+    uniform mat4 uMVP;
+    varying vec3 vNrm;
+    varying vec3 vPos;
+    void main() {
+      vNrm = aNrm;
+      vPos = aPos;
+      gl_Position = uMVP * vec4(aPos, 1.0);
+    }
+  `;
+  const fs = `
+    precision mediump float;
+    varying vec3 vNrm;
+    varying vec3 vPos;
+    uniform vec4 uColor;
+    void main() {
+      vec3 n = normalize(vNrm);
+      vec3 l1 = normalize(vec3(-0.48, 0.80, -0.36));
+      vec3 l2 = normalize(vec3(0.55, 0.45, 0.70));
+      float d1 = max(dot(n, l1), 0.0);
+      float d2 = max(dot(n, l2), 0.0);
+      float amb = 0.46 + 0.08 * n.y;
+      vec3 col = uColor.rgb * (amb + 0.46 * d1 + 0.16 * d2);
+      gl_FragColor = vec4(col, uColor.a);
+    }
+  `;
+  const compile = (type, src) => {
+    const s = gl.createShader(type);
+    gl.shaderSource(s, src);
+    gl.compileShader(s);
+    return s;
+  };
+  glProg = gl.createProgram();
+  gl.attachShader(glProg, compile(gl.VERTEX_SHADER, vs));
+  gl.attachShader(glProg, compile(gl.FRAGMENT_SHADER, fs));
+  gl.linkProgram(glProg);
+  gl.useProgram(glProg);
+
+  rebuildGLBuffers();
+  setupPointerControls(canvas);
+  drawGL();
+}
+
+function rebuildGLBuffers() {
+  if (!gl) return;
+  for (const b of glBuffers) {
+    gl.deleteBuffer(b.vbo); gl.deleteBuffer(b.nbo); gl.deleteBuffer(b.ibo);
+  }
+  glBuffers = [];
+  const explode = state3D.floor === "exploded" ? 2.4 : 0.0;
+  const meshes = build3DMeshes(VILLA_DATA, explode);
+  let triCount = 0;
+
+  for (const m of meshes) {
+    if (state3D.floor === "rdc" && m.levelTag !== "rdc") continue;
+    if (state3D.floor === "etage" && m.levelTag !== "etage") continue;
+    if (!state3D.furn && m.isFurn) continue;
+
+    const vbo = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, vbo);
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(m.positions), gl.STATIC_DRAW);
+
+    const nbo = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, nbo);
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(m.normals), gl.STATIC_DRAW);
+
+    const ibo = gl.createBuffer();
+    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ibo);
+    gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(m.indices), gl.STATIC_DRAW);
+
+    const baseRgba = [...MATERIALS[m.material].rgba];
+    if (state3D.xray && m.isWall) baseRgba[3] = 0.34;
+    const transparent = baseRgba[3] < 0.99;
+
+    glBuffers.push({ vbo, nbo, ibo, count: m.indices.length, rgba: baseRgba, transparent });
+    triCount += m.indices.length / 3;
+  }
+  const st = document.getElementById("gl-stats");
+  if (st) st.textContent = `${triCount.toLocaleString("fr-FR")} triangles · 1 unité = 1 m`;
+}
+
+function mat4Mul(a, b) {
+  const out = new Float32Array(16);
+  for (let c = 0; c < 4; c++) {
+    for (let r = 0; r < 4; r++) {
+      out[c*4 + r] = a[0*4 + r]*b[c*4 + 0] + a[1*4 + r]*b[c*4 + 1] + a[2*4 + r]*b[c*4 + 2] + a[3*4 + r]*b[c*4 + 3];
+    }
+  }
+  return out;
+}
+
+function mat4Perspective(fovy, aspect, near, far) {
+  const f = 1.0 / Math.tan(fovy / 2), nf = 1 / (near - far);
+  return new Float32Array([f/aspect,0,0,0, 0,f,0,0, 0,0,(far+near)*nf,-1, 0,0,(2*far*near)*nf,0]);
+}
+
+function mat4LookAt(eye, center, up) {
+  let zx = eye[0]-center[0], zy = eye[1]-center[1], zz = eye[2]-center[2];
+  let len = Math.hypot(zx,zy,zz) || 1; zx/=len; zy/=len; zz/=len;
+  let xx = up[1]*zz - up[2]*zy, xy = up[2]*zx - up[0]*zz, xz = up[0]*zy - up[1]*zx;
+  len = Math.hypot(xx,xy,xz) || 1; xx/=len; xy/=len; xz/=len;
+  const yx = zy*xz - zz*xy, yy = zz*xx - zx*xz, yz = zx*xy - zy*xx;
+  return new Float32Array([
+    xx, yx, zx, 0,
+    xy, yy, zy, 0,
+    xz, yz, zz, 0,
+    -(xx*eye[0]+xy*eye[1]+xz*eye[2]), -(yx*eye[0]+yy*eye[1]+yz*eye[2]), -(zx*eye[0]+zy*eye[1]+zz*eye[2]), 1
+  ]);
+}
+
+function drawGL() {
+  if (!gl) return;
+  const canvas = gl.canvas;
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const w = Math.max(300, Math.floor(canvas.clientWidth * dpr));
+  const h = Math.max(260, Math.floor(canvas.clientHeight * dpr));
+  if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
+  gl.viewport(0, 0, w, h);
+
+  const isLight = document.documentElement.classList.contains("light") ||
+    getComputedStyle(document.body).backgroundColor.includes("255") ||
+    (() => {
+      const m = getComputedStyle(document.body).color.match(/\d+/g);
+      return m ? (+m[0] + +m[1] + +m[2]) / 3 < 128 : true;
+    })();
+  if (isLight) gl.clearColor(0.955, 0.962, 0.972, 1.0);
+  else gl.clearColor(0.11, 0.125, 0.15, 1.0);
+
+  gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+  gl.enable(gl.DEPTH_TEST);
+
+  const cy = state3D.floor === "etage" ? 3.8 : (state3D.floor === "exploded" ? 3.4 : 2.3);
+  const target = [4.48 + state3D.panX, cy + state3D.panY, 4.58];
+  const cp = Math.cos(state3D.pitch), sp = Math.sin(state3D.pitch);
+  const eye = [
+    target[0] + state3D.dist * cp * Math.cos(state3D.yaw),
+    target[1] + state3D.dist * sp,
+    target[2] + state3D.dist * cp * Math.sin(state3D.yaw)
+  ];
+  const mvp = mat4Mul(mat4Perspective(0.68, w / h, 0.2, 120.0), mat4LookAt(eye, target, [0, 1, 0]));
+
+  gl.useProgram(glProg);
+  gl.uniformMatrix4fv(gl.getUniformLocation(glProg, "uMVP"), false, mvp);
+  const aPos = gl.getAttribLocation(glProg, "aPos");
+  const aNrm = gl.getAttribLocation(glProg, "aNrm");
+  const uCol = gl.getUniformLocation(glProg, "uColor");
+
+  const renderPass = (transparentPass) => {
+    for (const b of glBuffers) {
+      if (b.transparent !== transparentPass) continue;
+      gl.bindBuffer(gl.ARRAY_BUFFER, b.vbo);
+      gl.enableVertexAttribArray(aPos);
+      gl.vertexAttribPointer(aPos, 3, gl.FLOAT, false, 0, 0);
+
+      gl.bindBuffer(gl.ARRAY_BUFFER, b.nbo);
+      gl.enableVertexAttribArray(aNrm);
+      gl.vertexAttribPointer(aNrm, 3, gl.FLOAT, false, 0, 0);
+
+      gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, b.ibo);
+      gl.uniform4fv(uCol, b.rgba);
+      gl.drawElements(gl.TRIANGLES, b.count, gl.UNSIGNED_SHORT, 0);
+    }
+  };
+
+  gl.disable(gl.BLEND);
+  gl.depthMask(true);
+  renderPass(false);
+
+  gl.enable(gl.BLEND);
+  gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+  gl.depthMask(false);
+  renderPass(true);
+  gl.depthMask(true);
+}
+
+function setupPointerControls(canvas) {
+  let dragging = false, lx = 0, ly = 0, panMode = false;
+  canvas.addEventListener("pointerdown", e => {
+    dragging = true; lx = e.clientX; ly = e.clientY;
+    panMode = e.shiftKey || e.button === 2;
+    canvas.setPointerCapture(e.pointerId);
+  });
+  canvas.addEventListener("pointermove", e => {
+    if (!dragging) return;
+    const dx = e.clientX - lx, dy = e.clientY - ly;
+    lx = e.clientX; ly = e.clientY;
+    if (panMode) {
+      state3D.panX -= dx * 0.015;
+      state3D.panY += dy * 0.015;
+    } else {
+      state3D.yaw += dx * 0.0085;
+      state3D.pitch = Math.max(-0.15, Math.min(1.48, state3D.pitch + dy * 0.0075));
+    }
+    drawGL();
+  });
+  canvas.addEventListener("pointerup", () => { dragging = false; });
+  canvas.addEventListener("contextmenu", e => e.preventDefault());
+  canvas.addEventListener("wheel", e => {
+    e.preventDefault();
+    state3D.dist = Math.max(4.5, Math.min(38.0, state3D.dist * (1 + e.deltaY * 0.001)));
+    drawGL();
+  }, { passive: false });
+  window.addEventListener("resize", drawGL);
+  window.addEventListener("themechange", drawGL);
+}
+
+function set3DFloor(fl) {
+  state3D.floor = fl;
+  for (const id of ["all", "exploded", "rdc", "etage"]) {
+    const btn = document.getElementById("lvl-" + id);
+    if (id === fl) btn.className = "px-2.5 py-1 rounded-md font-semibold bg-[var(--primary)] text-[var(--primary-foreground)] cursor-pointer";
+    else btn.className = "px-2.5 py-1 rounded-md border border-[var(--border)] cursor-pointer";
+  }
+  rebuildGLBuffers();
+  drawGL();
+}
+
+function toggle3DOption() {
+  state3D.xray = document.getElementById("chk-xray").checked;
+  state3D.furn = document.getElementById("chk-furn").checked;
+  rebuildGLBuffers();
+  drawGL();
+}
+
+function resetCamera() {
+  state3D.yaw = -2.32; state3D.pitch = 0.54; state3D.dist = 15.8; state3D.panX = 0; state3D.panY = 0;
+  drawGL();
+}
+
+// ---------------- 2D INTERACTIVE SVG PLAN ----------------
+let current2DFloor = "rdc";
+
+function buildSVGString(levelId, opts = { dims: true, furn: true }) {
+  const lv = VILLA_DATA.levels.find(l => l.id === levelId);
+  const S = 64, padL = 68, padT = 74, padR = 88, padB = 74;
+  const Wm = VILLA_DATA.project.envelope.width_x, Hm = VILLA_DATA.project.envelope.depth_y;
+  const vw = Math.round(padL + Wm * S + padR), vh = Math.round(padT + Hm * S + padB);
+  const sx = x => (padL + x * S).toFixed(1), sy = y => (padT + y * S).toFixed(1);
+
+  let s = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${vw} ${vh}" width="${vw}" height="${vh}" class="max-w-full h-auto rounded-lg" font-family="system-ui, -apple-system, sans-serif">
+  <defs>
+    <pattern id="g1m" width="${S}" height="${S}" patternUnits="userSpaceOnUse">
+      <path d="M ${S/5} 0 V ${S} M ${2*S/5} 0 V ${S} M ${3*S/5} 0 V ${S} M ${4*S/5} 0 V ${S} M 0 ${S/5} H ${S} M 0 ${2*S/5} H ${S} M 0 ${3*S/5} H ${S} M 0 ${4*S/5} H ${S}" stroke="#eceff3" stroke-width="0.7"/>
+      <path d="M ${S} 0 L 0 0 0 ${S}" fill="none" stroke="#d9e0e8" stroke-width="1.2"/>
+    </pattern>
+  </defs>
+  <rect width="${vw}" height="${vh}" fill="#fafbfc"/>
+  <rect x="${padL - 18}" y="${padT - 18}" width="${Wm*S + 36}" height="${Hm*S + 36}" fill="url(#g1m)" rx="6"/>
+  <text x="${padL}" y="32" font-size="16" font-weight="700" fill="#0f172a">Villa Elise — ${lv.name}</text>
+  <text x="${padL}" y="50" font-size="12" fill="#64748b">Emprise ${Wm.toFixed(2)} m × ${Hm.toFixed(2)} m · Quadrillage 1,00 m (sous-grille 20 cm)</text>`;
+
+  s += `<g id="rooms">`;
+  for (const rm of VILLA_DATA.rooms) {
+    if (rm.level !== levelId) continue;
+    const pts = rm.polygon.map(p => `${sx(p[0])},${sy(p[1])}`).join(" ");
+    s += `<polygon id="${rm.id}" data-room="${rm.id}" points="${pts}" fill="${rm.color}" stroke="#cbd5e1" stroke-width="1" class="cursor-pointer hover:opacity-80 transition"/>`;
+  }
+  s += `</g>`;
+
+  const st = VILLA_DATA.stairs.bounds;
+  const stx = +sx(st.x1), sty = +sy(st.y1), stw = (st.x2 - st.x1) * S, sth = (st.y2 - st.y1) * S;
+  s += `<g id="stairs"><rect x="${stx}" y="${sty}" width="${stw.toFixed(1)}" height="${sth.toFixed(1)}" fill="#eadbc4" stroke="#94a3b8" stroke-width="1.2"/>`;
+  for (let i = 1; i < 8; i++) {
+    const yy = (sty + i * sth / 8).toFixed(1);
+    s += `<line x1="${stx}" y1="${yy}" x2="${(stx + stw).toFixed(1)}" y2="${yy}" stroke="#8b7355" stroke-width="1"/>`;
+  }
+  s += `<text x="${(stx + stw/2).toFixed(1)}" y="${(sty + sth/2).toFixed(1)}" text-anchor="middle" font-size="12" fill="#5c4b37" font-weight="600">Escalier</text></g>`;
+
+  if (opts.furn) {
+    s += `<g id="fixtures" opacity="0.84">`;
+    for (const fx of VILLA_DATA.fixtures) {
+      if (fx.level !== levelId) continue;
+      s += `<rect id="${fx.id}" x="${sx(fx.x)}" y="${sy(fx.y)}" width="${(fx.w*S).toFixed(1)}" height="${(fx.d*S).toFixed(1)}" rx="2" fill="${fx.color}" stroke="#64748b" stroke-width="1"><title>${fx.label}</title></rect>`;
+    }
+    s += `</g>`;
+  }
+
+  s += `<g id="walls">`;
+  for (const wall of VILLA_DATA.walls) {
+    if (wall.level !== levelId) continue;
+    const [x1, y1] = wall.p1, [x2, y2] = wall.p2;
+    const dx = x2 - x1, dy = y2 - y1, L = Math.hypot(dx, dy);
+    if (L < 1e-4) continue;
+    const ux = dx / L, uy = dy / L, nx = -uy, ny = ux, th2 = wall.thickness / 2;
+    const pt = (u, v) => [(padL + (x1 + u*ux + v*nx)*S).toFixed(1), (padT + (y1 + u*uy + v*ny)*S).toFixed(1)];
+    const poly = arr => arr.map(([u,v]) => pt(u,v).join(",")).join(" ");
+    const wf = wall.kind === "exterior" ? "#1e293b" : "#334155";
+    const ops = [...(wall.openings || [])].sort((a,b) => a.offset - b.offset);
+    let cur = 0;
+    for (const op of ops) {
+      const os = Math.max(cur, Math.min(L, op.offset)), oe = Math.max(os, Math.min(L, op.offset + op.width));
+      if (os - cur > 0.005) s += `<polygon points="${poly([[cur,-th2],[os,-th2],[os,th2],[cur,th2]])}" fill="${wf}"/>`;
+      if (["window", "french_window", "door_glass"].includes(op.type)) {
+        s += `<polygon points="${poly([[os,-th2],[oe,-th2],[oe,th2],[os,th2]])}" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.3"/>`;
+        const pa = pt(os,0), pb = pt(oe,0);
+        s += `<line x1="${pa[0]}" y1="${pa[1]}" x2="${pb[0]}" y2="${pb[1]}" stroke="#0284c7" stroke-width="1.6"/>`;
+      } else if (op.type === "door") {
+        const ph = pt(os,0), pl = pt(oe,0), po = pt(os, oe - os), r = ((oe - os)*S).toFixed(1);
+        s += `<line x1="${ph[0]}" y1="${ph[1]}" x2="${po[0]}" y2="${po[1]}" stroke="#475569" stroke-width="2"/>`;
+        s += `<path d="M ${pl[0]} ${pl[1]} A ${r} ${r} 0 0 1 ${po[0]} ${po[1]}" fill="none" stroke="#94a3b8" stroke-width="1" stroke-dasharray="3,3"/>`;
+      } else if (op.type === "sliding_door" || op.type === "garage_door") {
+        const pa = pt(os,0), pb = pt(oe,0);
+        s += `<line x1="${pa[0]}" y1="${pa[1]}" x2="${pb[0]}" y2="${pb[1]}" stroke="${op.type==='sliding_door'?'#0f766e':'#475569'}" stroke-width="3" stroke-dasharray="6,3"/>`;
+      }
+      cur = oe;
+    }
+    if (L - cur > 0.005) s += `<polygon points="${poly([[cur,-th2],[L,-th2],[L,th2],[cur,th2]])}" fill="${wf}"/>`;
+  }
+  s += `</g>`;
+
+  s += `<g id="labels" pointer-events="none">`;
+  for (const rm of VILLA_DATA.rooms) {
+    if (rm.level !== levelId) continue;
+    const lx = +sx(rm.label_pos[0]), ly = +sy(rm.label_pos[1]);
+    s += `<rect x="${(lx - 42).toFixed(1)}" y="${(ly - 15).toFixed(1)}" width="84" height="28" rx="4" fill="#ffffff" fill-opacity="0.84"/>`;
+    s += `<text x="${lx.toFixed(1)}" y="${(ly - 2).toFixed(1)}" text-anchor="middle" font-size="12" font-weight="700" fill="#0f172a">${rm.name}</text>`;
+    s += `<text x="${lx.toFixed(1)}" y="${(ly + 10).toFixed(1)}" text-anchor="middle" font-size="12" font-weight="600" fill="#334155">${rm.area_m2.toFixed(2)} m²</text>`;
+  }
+  s += `</g>`;
+
+  if (opts.dims) {
+    const yd = +sy(Hm) + 28, xd = +sx(Wm) + 28;
+    s += `<g id="dimensions" stroke="#dc2626" fill="#dc2626" font-size="12" font-weight="600">
+      <line x1="${sx(0)}" y1="${yd}" x2="${sx(Wm)}" y2="${yd}" stroke-width="1.2"/>
+      <line x1="${sx(0)}" y1="${yd-6}" x2="${sx(0)}" y2="${yd+6}" stroke-width="1.2"/>
+      <line x1="${sx(Wm)}" y1="${yd-6}" x2="${sx(Wm)}" y2="${yd+6}" stroke-width="1.2"/>
+      <text x="${sx(Wm/2)}" y="${yd+16}" text-anchor="middle" stroke="none">${Wm.toFixed(2)} m (896 cm)</text>
+      <line x1="${xd}" y1="${sy(0)}" x2="${xd}" y2="${sy(Hm)}" stroke-width="1.2"/>
+      <line x1="${xd-6}" y1="${sy(0)}" x2="${xd+6}" y2="${sy(0)}" stroke-width="1.2"/>
+      <line x1="${xd-6}" y1="${sy(Hm)}" x2="${xd+6}" y2="${sy(Hm)}" stroke-width="1.2"/>
+      <text x="${xd+13}" y="${sy(Hm/2)}" transform="rotate(90 ${xd+13} ${sy(Hm/2)})" text-anchor="middle" stroke="none">${Hm.toFixed(2)} m (916 cm)</text>
+    </g>`;
+  }
+  s += `</svg>`;
+  return s;
+}
+
+function set2DFloor(fl) {
+  current2DFloor = fl;
+  document.getElementById("plan-btn-rdc").className = fl === "rdc"
+    ? "px-3 py-1 rounded-md font-semibold bg-[var(--primary)] text-[var(--primary-foreground)] cursor-pointer"
+    : "px-3 py-1 rounded-md border border-[var(--border)] cursor-pointer";
+  document.getElementById("plan-btn-etage").className = fl === "etage"
+    ? "px-3 py-1 rounded-md font-semibold bg-[var(--primary)] text-[var(--primary-foreground)] cursor-pointer"
+    : "px-3 py-1 rounded-md border border-[var(--border)] cursor-pointer";
+  render2D();
+}
+
+function render2D() {
+  const dims = document.getElementById("chk-2d-dims").checked;
+  const furn = document.getElementById("chk-2d-furn").checked;
+  const box = document.getElementById("svg-container");
+  box.innerHTML = buildSVGString(current2DFloor, { dims, furn });
+  box.querySelectorAll("[data-room]").forEach(el => {
+    const show = () => {
+      const rm = VILLA_DATA.rooms.find(r => r.id === el.getAttribute("data-room"));
+      if (!rm) return;
+      document.getElementById("room-detail-title").textContent = `${rm.name} (${rm.level === "rdc" ? "RDC" : "1er étage"})`;
+      document.getElementById("room-detail-body").innerHTML = `
+        <div class="grid grid-cols-2 gap-2 pt-1">
+          <div class="p-2 rounded-lg bg-[var(--secondary)]">
+            <div class="text-[var(--muted-foreground)]">Surface au sol</div>
+            <div class="text-sm font-bold text-[var(--foreground)]">${rm.area_m2.toFixed(2)} m²</div>
+          </div>
+          <div class="p-2 rounded-lg bg-[var(--secondary)]">
+            <div class="text-[var(--muted-foreground)]">Surface murs</div>
+            <div class="text-sm font-bold text-[var(--foreground)]">${rm.wall_area_m2.toFixed(2)} m²</div>
+          </div>
+        </div>
+        <div><span class="font-semibold text-[var(--foreground)]">Usage :</span> ${rm.usage}</div>
+        <div><span class="font-semibold text-[var(--foreground)]">ID SVG / Home Assistant :</span> <code class="text-[var(--code-foreground)]">${rm.id}</code></div>
+      `;
+    };
+    el.addEventListener("mouseenter", show);
+    el.addEventListener("click", show);
+  });
+}
+
+// ---------------- EXPORT SERIALIZERS (1-CLICK BROWSER DOWNLOADS) ----------------
+function generateGLBBytes() {
+  const meshes = build3DMeshes(VILLA_DATA, 0);
+  const matKeys = Object.keys(MATERIALS);
+  const matIdx = Object.fromEntries(matKeys.map((k, i) => [k, i]));
+  const gltfMats = matKeys.map(k => {
+    const p = MATERIALS[k];
+    const m = {
+      name: k,
+      pbrMetallicRoughness: { baseColorFactor: p.rgba, metallicFactor: p.metallic, roughnessFactor: p.roughness },
+      doubleSided: true
+    };
+    if (p.rgba[3] < 0.99) m.alphaMode = "BLEND";
+    return m;
+  });
+
+  const chunks = [];
+  let byteLen = 0;
+  const pushBuf = (typedArr) => {
+    const u8 = new Uint8Array(typedArr.buffer, typedArr.byteOffset, typedArr.byteLength);
+    const pad = (4 - (byteLen % 4)) % 4;
+    if (pad) { chunks.push(new Uint8Array(pad)); byteLen += pad; }
+    const offset = byteLen;
+    chunks.push(u8);
+    byteLen += u8.byteLength;
+    return { offset, length: u8.byteLength };
+  };
+
+  const bufferViews = [], accessors = [], gltfMeshes = [], nodes = [];
+  for (const part of meshes) {
+    const posArr = new Float32Array(part.positions);
+    let minX=1e9, minY=1e9, minZ=1e9, maxX=-1e9, maxY=-1e9, maxZ=-1e9;
+    for (let i = 0; i < posArr.length; i += 3) {
+      minX = Math.min(minX, posArr[i]); maxX = Math.max(maxX, posArr[i]);
+      minY = Math.min(minY, posArr[i+1]); maxY = Math.max(maxY, posArr[i+1]);
+      minZ = Math.min(minZ, posArr[i+2]); maxZ = Math.max(maxZ, posArr[i+2]);
+    }
+    const pSlice = pushBuf(posArr);
+    const bvPos = bufferViews.push({ buffer: 0, byteOffset: pSlice.offset, byteLength: pSlice.length, target: 34962 }) - 1;
+    const accPos = accessors.push({ bufferView: bvPos, componentType: 5126, count: posArr.length / 3, type: "VEC3", min: [minX, minY, minZ], max: [maxX, maxY, maxZ] }) - 1;
+
+    const nArr = new Float32Array(part.normals);
+    const nSlice = pushBuf(nArr);
+    const bvNrm = bufferViews.push({ buffer: 0, byteOffset: nSlice.offset, byteLength: nSlice.length, target: 34962 }) - 1;
+    const accNrm = accessors.push({ bufferView: bvNrm, componentType: 5126, count: nArr.length / 3, type: "VEC3" }) - 1;
+
+    const iArr = new Uint32Array(part.indices);
+    const iSlice = pushBuf(iArr);
+    const bvIdx = bufferViews.push({ buffer: 0, byteOffset: iSlice.offset, byteLength: iSlice.length, target: 34963 }) - 1;
+    const accIdx = accessors.push({ bufferView: bvIdx, componentType: 5125, count: iArr.length, type: "SCALAR" }) - 1;
+
+    const mIdx = gltfMeshes.push({ name: part.name, primitives: [{ attributes: { POSITION: accPos, NORMAL: accNrm }, indices: accIdx, material: matIdx[part.material] }] }) - 1;
+    nodes.push({ name: part.name, mesh: mIdx });
+  }
+  const padEnd = (4 - (byteLen % 4)) % 4;
+  if (padEnd) { chunks.push(new Uint8Array(padEnd)); byteLen += padEnd; }
+
+  const children = nodes.map((_, i) => i);
+  const rootIdx = nodes.push({ name: "Villa_Elise", children, translation: [-4.48, 0.0, -4.58] }) - 1;
+  const gltf = {
+    asset: { version: "2.0", generator: "Villa Elise Studio" },
+    scene: 0, scenes: [{ name: "Villa Elise", nodes: [rootIdx] }],
+    nodes, meshes: gltfMeshes, materials: gltfMats, accessors, bufferViews,
+    buffers: [{ byteLength: byteLen }]
+  };
+  let jsonStr = JSON.stringify(gltf);
+  while (jsonStr.length % 4 !== 0) jsonStr += " ";
+  const jsonBytes = new TextEncoder().encode(jsonStr);
+
+  const totalLen = 12 + 8 + jsonBytes.byteLength + 8 + byteLen;
+  const out = new Uint8Array(totalLen);
+  const dv = new DataView(out.buffer);
+  dv.setUint32(0, 0x46546C67, true);
+  dv.setUint32(4, 2, true);
+  dv.setUint32(8, totalLen, true);
+  dv.setUint32(12, jsonBytes.byteLength, true);
+  dv.setUint32(16, 0x4E4F534A, true);
+  out.set(jsonBytes, 20);
+  let pos = 20 + jsonBytes.byteLength;
+  dv.setUint32(pos, byteLen, true);
+  dv.setUint32(pos + 4, 0x004E4942, true);
+  pos += 8;
+  for (const c of chunks) { out.set(c, pos); pos += c.byteLength; }
+  return out;
+}
+
+function generateOBJString() {
+  const meshes = build3DMeshes(VILLA_DATA, 0);
+  let s = "# Villa Elise 3D Model (1 unit = 1 meter, +Y up)\nmtllib villa-elise.mtl\n\n";
+  let vOff = 1;
+  for (const p of meshes) {
+    s += `o ${p.name}\ng ${p.name}\nusemtl ${p.material}\n`;
+    for (let i = 0; i < p.positions.length; i += 3) s += `v ${p.positions[i].toFixed(4)} ${p.positions[i+1].toFixed(4)} ${p.positions[i+2].toFixed(4)}\n`;
+    for (let i = 0; i < p.normals.length; i += 3) s += `vn ${p.normals[i].toFixed(4)} ${p.normals[i+1].toFixed(4)} ${p.normals[i+2].toFixed(4)}\n`;
+    for (let i = 0; i < p.indices.length; i += 3) {
+      const a = vOff + p.indices[i], b = vOff + p.indices[i+1], c = vOff + p.indices[i+2];
+      s += `f ${a}//${a} ${b}//${b} ${c}//${c}\n`;
+    }
+    s += "\n";
+    vOff += p.positions.length / 3;
+  }
+  return s;
+}
+
+function generateMTLString() {
+  let s = "# Villa Elise Materials\n\n";
+  for (const [k, p] of Object.entries(MATERIALS)) {
+    const [r, g, b, a] = p.rgba;
+    s += `newmtl ${k}\nKd ${r.toFixed(3)} ${g.toFixed(3)} ${b.toFixed(3)}\nd ${a.toFixed(3)}\nillum 2\n\n`;
+  }
+  return s;
+}
+
+function generateDXFString() {
+  const H = VILLA_DATA.project.envelope.depth_y;
+  const out = [];
+  const add = (c, v) => { out.push(String(c), String(v)); };
+  const layers = [
+    ["RDC_MURS_EXT",7],["RDC_CLOISONS",8],["RDC_MENUISERIES",4],["RDC_PIECES",3],["RDC_MOBILIER",30],["RDC_TEXTES",2],
+    ["ETAGE_MURS_EXT",7],["ETAGE_CLOISONS",8],["ETAGE_MENUISERIES",4],["ETAGE_PIECES",3],["ETAGE_MOBILIER",30],["ETAGE_TEXTES",2],["ESCALIER",6]
+  ];
+  add(0,"SECTION"); add(2,"HEADER"); add(9,"$ACADVER"); add(1,"AC1009"); add(9,"$INSUNITS"); add(70,6); add(0,"ENDSEC");
+  add(0,"SECTION"); add(2,"TABLES"); add(0,"TABLE"); add(2,"LAYER"); add(70,layers.length);
+  for (const [n, c] of layers) { add(0,"LAYER"); add(2,n); add(70,0); add(62,c); add(6,"CONTINUOUS"); }
+  add(0,"ENDTAB"); add(0,"ENDSEC");
+  add(0,"SECTION"); add(2,"ENTITIES");
+  const line = (lay, x1, y1, x2, y2) => { add(0,"LINE"); add(8,lay); add(10,x1.toFixed(4)); add(20,y1.toFixed(4)); add(30,"0.0"); add(11,x2.toFixed(4)); add(21,y2.toFixed(4)); add(31,"0.0"); };
+  const poly = (lay, pts) => { for (let i = 0; i < pts.length; i++) { const a = pts[i], b = pts[(i+1)%pts.length]; line(lay, a[0], a[1], b[0], b[1]); } };
+  const txt = (lay, x, y, h, t) => { add(0,"TEXT"); add(8,lay); add(10,x.toFixed(4)); add(20,y.toFixed(4)); add(30,"0.0"); add(40,h.toFixed(3)); add(1,t.normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace("²","2")); };
+
+  const offs = { rdc: 0.0, etage: 12.50 };
+  txt("RDC_TEXTES", 0, H + 0.8, 0.28, "VILLA ELISE - REZ-DE-CHAUSSEE (0)");
+  txt("ETAGE_TEXTES", 12.5, H + 0.8, 0.28, "VILLA ELISE - 1ER ETAGE (1)");
+
+  for (const wall of VILLA_DATA.walls) {
+    const ox = offs[wall.level], pref = wall.level === "rdc" ? "RDC" : "ETAGE";
+    const wl = `${pref}_${wall.kind === "exterior" ? "MURS_EXT" : "CLOISONS"}`, ml = `${pref}_MENUISERIES`;
+    const [x1, y1] = wall.p1, [x2, y2] = wall.p2, dx = x2-x1, dy = y2-y1, L = Math.hypot(dx, dy);
+    if (L < 1e-4) continue;
+    const ux = dx/L, uy = dy/L, nx = -uy, ny = ux, th2 = wall.thickness/2;
+    const tc = (u, v) => [ox + x1 + u*ux + v*nx, H - (y1 + u*uy + v*ny)];
+    const ops = [...(wall.openings || [])].sort((a,b) => a.offset - b.offset);
+    let cur = 0;
+    for (const op of ops) {
+      const s = Math.max(cur, Math.min(L, op.offset)), e = Math.max(s, Math.min(L, op.offset + op.width));
+      if (s - cur > 0.005) poly(wl, [tc(cur,-th2), tc(s,-th2), tc(s,th2), tc(cur,th2)]);
+      if (op.type !== "open_pass") { poly(ml, [tc(s,-th2), tc(e,-th2), tc(e,th2), tc(s,th2)]); line(ml, ...tc(s,0), ...tc(e,0)); }
+      cur = e;
+    }
+    if (L - cur > 0.005) poly(wl, [tc(cur,-th2), tc(L,-th2), tc(L,th2), tc(cur,th2)]);
+  }
+  for (const rm of VILLA_DATA.rooms) {
+    const ox = offs[rm.level], pref = rm.level === "rdc" ? "RDC" : "ETAGE";
+    poly(`${pref}_PIECES`, rm.polygon.map(p => [ox + p[0], H - p[1]]));
+    txt(`${pref}_TEXTES`, ox + rm.label_pos[0] - 0.4, H - rm.label_pos[1], 0.15, `${rm.name} (${rm.area_m2.toFixed(2)} m2)`);
+  }
+  for (const fx of VILLA_DATA.fixtures) {
+    const ox = offs[fx.level], pref = fx.level === "rdc" ? "RDC" : "ETAGE";
+    poly(`${pref}_MOBILIER`, [[ox+fx.x, H-fx.y],[ox+fx.x+fx.w, H-fx.y],[ox+fx.x+fx.w, H-(fx.y+fx.d)],[ox+fx.x, H-(fx.y+fx.d)]]);
+  }
+  add(0,"ENDSEC"); add(0,"EOF");
+  return out.join("\n") + "\n";
+}
+
+function triggerDownload(filename, content, mime) {
+  const blob = new Blob([content], { type: mime });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url; a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  setTimeout(() => { document.body.removeChild(a); URL.revokeObjectURL(url); }, 250);
+}
+
+function downloadFile(kind) {
+  if (kind === "glb") triggerDownload("villa-elise.glb", generateGLBBytes(), "model/gltf-binary");
+  else if (kind === "obj") triggerDownload("villa-elise.obj", generateOBJString(), "text/plain;charset=utf-8");
+  else if (kind === "mtl") triggerDownload("villa-elise.mtl", generateMTLString(), "text/plain;charset=utf-8");
+  else if (kind === "dxf") triggerDownload("villa-elise-plans.dxf", generateDXFString(), "application/dxf");
+  else if (kind === "svg_rdc") triggerDownload("villa-elise-rdc.svg", buildSVGString("rdc", { dims: true, furn: true }), "image/svg+xml");
+  else if (kind === "svg_etage") triggerDownload("villa-elise-etage.svg", buildSVGString("etage", { dims: true, furn: true }), "image/svg+xml");
+  else if (kind === "json") triggerDownload("villa-elise.json", JSON.stringify(VILLA_DATA, null, 2), "application/json");
+  else if (kind === "blender") triggerDownload("import_blender.py", `import os, bpy\nhere = os.path.dirname(bpy.data.filepath) if bpy.data.filepath else os.path.dirname(os.path.abspath(__file__))\nbpy.ops.import_scene.gltf(filepath=os.path.join(here, "villa-elise.glb"))\nprint("Villa Elise imported!")\n`, "text/x-python");
+}
+
+function downloadCurrentSVG() {
+  downloadFile(current2DFloor === "rdc" ? "svg_rdc" : "svg_etage");
+}
+
+// ---------------- UI TABS & TABLES ----------------
+function switchTab(tab) {
+  for (const t of ["3d", "2d", "metres", "exports"]) {
+    document.getElementById("panel-" + t).classList.toggle("hidden", t !== tab);
+    document.getElementById("tab-btn-" + t).className = t === tab
+      ? "text-xs font-semibold px-3 py-1.5 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] cursor-pointer"
+      : "text-xs font-medium px-3 py-1.5 rounded-lg text-[var(--muted-foreground)] hover:bg-[var(--secondary)] cursor-pointer";
+  }
+  if (tab === "3d") setTimeout(drawGL, 20);
+  if (tab === "2d") render2D();
+}
+
+function populateTables() {
+  const rt = document.getElementById("rooms-tbody");
+  let wallSum = 0;
+  rt.innerHTML = VILLA_DATA.rooms.map(r => {
+    wallSum += r.wall_area_m2;
+    return `<tr class="border-b border-[var(--border)]">
+      <td class="py-1.5 pr-3 text-[var(--muted-foreground)]">${r.level === "rdc" ? "RDC (0)" : "1er étage (1)"}</td>
+      <td class="py-1.5 pr-3 font-semibold">${r.name}</td>
+      <td class="py-1.5 pr-3 text-[var(--muted-foreground)]">${r.usage}</td>
+      <td class="py-1.5 pr-3 text-right font-mono">${r.area_m2.toFixed(2)} m²</td>
+      <td class="py-1.5 text-right font-mono">${r.wall_area_m2.toFixed(2)} m²</td>
+    </tr>`;
+  }).join("");
+  document.getElementById("stat-walls-total").textContent = wallSum.toFixed(1).replace(".", ",") + " m²";
+
+  document.getElementById("products-tbody").innerHTML = VILLA_DATA.products_catalog.map(p => `
+    <tr class="border-b border-[var(--border)]">
+      <td class="py-1.5 pr-3 text-[var(--muted-foreground)]">${p.category}</td>
+      <td class="py-1.5 pr-3 font-semibold">${p.brand}</td>
+      <td class="py-1.5 pr-3">${p.name}</td>
+      <td class="py-1.5 text-right font-mono">${p.qty}</td>
+    </tr>
+  `).join("");
+
+  const cards = [
+    { kind: "glb", title: "villa-elise.glb", badge: "glTF 2.0 Binaire 3D", desc: "Format 3D recommandé pour Blender, SketchUp, Three.js, Home Assistant Floor3D. Inclut les murs découpés, vitrages translucides, escalier et mobilier." },
+    { kind: "dxf", title: "villa-elise-plans.dxf", badge: "AutoCAD / DraftSight DXF", desc: "Plans CAO 2D en mètres avec RDC et 1er étage sur 13 calques séparés (murs porteurs, cloisons, menuiseries, pièces, mobilier)." },
+    { kind: "obj", title: "villa-elise.obj", badge: "Wavefront 3D (.obj)", desc: "Maillage 3D universel groupé par niveau et type d'élément pour Sweet Home 3D, FreeCAD, Cinema4D, 3ds Max." },
+    { kind: "mtl", title: "villa-elise.mtl", badge: "Matériaux (.mtl)", desc: "Bibliothèque de matériaux et couleurs associée à villa-elise.obj (placer dans le même dossier)." },
+    { kind: "svg_rdc", title: "villa-elise-rdc.svg", badge: "Plan 2D Vectoriel RDC", desc: "Plan coté du Rez-de-chaussée avec identifiants SVG par pièce prêts pour Home Assistant ha-floorplan ou Inkscape." },
+    { kind: "svg_etage", title: "villa-elise-etage.svg", badge: "Plan 2D Vectoriel 1er étage", desc: "Plan coté du 1er étage avec identifiants SVG par pièce, arcs de portes et mobilier." },
+    { kind: "json", title: "villa-elise.json", badge: "BIM-lite JSON", desc: "Toutes les coordonnées métriques exactes (murs, allèges/linteaux des 25 ouvertures, polygones des 18 zones, 42 produits)." },
+    { kind: "blender", title: "import_blender.py", badge: "Script Python Blender", desc: "Script d'import en 1 clic pour charger villa-elise.glb dans Blender 3.x / 4.x." }
+  ];
+  document.getElementById("export-cards").innerHTML = cards.map(c => `
+    <div class="border border-[var(--border)] rounded-xl p-3 flex flex-col justify-between gap-2">
+      <div>
+        <div class="flex items-center justify-between gap-2">
+          <span class="font-bold font-mono text-[var(--foreground)]">${c.title}</span>
+          <span class="px-2 py-0.5 rounded-full bg-[var(--secondary)] text-[var(--secondary-foreground)] font-medium">${c.badge}</span>
+        </div>
+        <p class="text-[var(--muted-foreground)] mt-1.5">${c.desc}</p>
+      </div>
+      <button onclick="downloadFile('${c.kind}')" class="self-start px-3 py-1.5 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] font-semibold hover:opacity-90 cursor-pointer">
+        ⬇ Télécharger ${c.title}
+      </button>
+    </div>
+  `).join("");
+}
+
+populateTables();
+initWebGL();
+</script>
+</body>
+</html>

@@ -1,0 +1,114 @@
+# Matériaux Villa Elise — généré automatiquement
+
+newmtl wall_ext
+Kd 0.930 0.920 0.900
+Ka 0.186 0.184 0.180
+Ks 0.150 0.150 0.150
+Ns 30.0
+d 1.000
+illum 2
+
+newmtl wall_int
+Kd 0.970 0.960 0.940
+Ka 0.194 0.192 0.188
+Ks 0.150 0.150 0.150
+Ns 40.0
+d 1.000
+illum 2
+
+newmtl slab_rdc
+Kd 0.860 0.840 0.800
+Ka 0.172 0.168 0.160
+Ks 0.150 0.150 0.150
+Ns 50.0
+d 1.000
+illum 2
+
+newmtl slab_etage
+Kd 0.830 0.720 0.560
+Ka 0.166 0.144 0.112
+Ks 0.150 0.150 0.150
+Ns 70.0
+d 1.000
+illum 2
+
+newmtl driveway
+Kd 0.450 0.460 0.470
+Ka 0.090 0.092 0.094
+Ks 0.150 0.150 0.150
+Ns 10.0
+d 1.000
+illum 2
+
+newmtl frame_dark
+Kd 0.180 0.190 0.210
+Ka 0.036 0.038 0.042
+Ks 0.150 0.150 0.150
+Ns 110.0
+d 1.000
+illum 2
+
+newmtl door_panel
+Kd 0.880 0.860 0.830
+Ka 0.176 0.172 0.166
+Ks 0.150 0.150 0.150
+Ns 90.0
+d 1.000
+illum 2
+
+newmtl garage_door
+Kd 0.820 0.830 0.850
+Ka 0.164 0.166 0.170
+Ks 0.150 0.150 0.150
+Ns 100.0
+d 1.000
+illum 2
+
+newmtl glass
+Kd 0.580 0.780 0.920
+Ka 0.116 0.156 0.184
+Ks 0.150 0.150 0.150
+Ns 180.0
+d 0.350
+illum 2
+
+newmtl stair_wood
+Kd 0.840 0.740 0.580
+Ka 0.168 0.148 0.116
+Ks 0.150 0.150 0.150
+Ns 90.0
+d 1.000
+illum 2
+
+newmtl furn_wood
+Kd 0.550 0.390 0.250
+Ka 0.110 0.078 0.050
+Ks 0.150 0.150 0.150
+Ns 80.0
+d 1.000
+illum 2
+
+newmtl furn_dark
+Kd 0.200 0.200 0.220
+Ka 0.040 0.040 0.044
+Ks 0.150 0.150 0.150
+Ns 100.0
+d 1.000
+illum 2
+
+newmtl furn_soft
+Kd 0.860 0.840 0.810
+Ka 0.172 0.168 0.162
+Ks 0.150 0.150 0.150
+Ns 30.0
+d 1.000
+illum 2
+
+newmtl sanitary
+Kd 0.970 0.980 0.990
+Ka 0.194 0.196 0.198
+Ks 0.150 0.150 0.150
+Ns 150.0
+d 1.000
+illum 2
+

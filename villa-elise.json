@@ -1,0 +1,2056 @@
+{
+  "project": {
+    "name": "Villa Elise",
+    "slug": "villa-elise-2",
+    "author": "tino.geek",
+    "homebyme_id": 16243071,
+    "homebyme_uuid": "AA7995ED-D944-4F14-9AF3-A51A2390B40B",
+    "source_url": "https://home.by.me/en/project/1034d951facbc3adb2670ec/villa-elise-2",
+    "units": "meters",
+    "calibration_px_per_meter": 57.0,
+    "envelope": {
+      "width_x": 8.96,
+      "depth_y": 9.16,
+      "total_height_z": 5.4
+    },
+    "reported_total_surface_m2": 134.0
+  },
+  "levels": [
+    {
+      "id": "rdc",
+      "index": 0,
+      "name": "Rez-de-chaussée",
+      "elevation_z": 0.0,
+      "wall_height": 2.5,
+      "slab_thickness": 0.2,
+      "slab_polygon": [
+        [
+          2.0,
+          0.0
+        ],
+        [
+          8.96,
+          0.0
+        ],
+        [
+          8.96,
+          9.16
+        ],
+        [
+          0.0,
+          9.16
+        ],
+        [
+          0.0,
+          1.6
+        ],
+        [
+          2.0,
+          1.6
+        ]
+      ],
+      "slab_holes": []
+    },
+    {
+      "id": "etage",
+      "index": 1,
+      "name": "1er étage",
+      "elevation_z": 2.7,
+      "wall_height": 2.5,
+      "slab_thickness": 0.2,
+      "slab_polygon": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          8.96,
+          0.0
+        ],
+        [
+          8.96,
+          9.16
+        ],
+        [
+          0.0,
+          9.16
+        ]
+      ],
+      "slab_holes": [
+        [
+          [
+            3.34,
+            0.26
+          ],
+          [
+            4.5,
+            0.26
+          ],
+          [
+            4.5,
+            1.95
+          ],
+          [
+            3.34,
+            1.95
+          ]
+        ]
+      ]
+    }
+  ],
+  "walls": [
+    {
+      "id": "rdc_ext_north_main",
+      "level": "rdc",
+      "kind": "exterior",
+      "p1": [
+        2.0,
+        0.13
+      ],
+      "p2": [
+        8.96,
+        0.13
+      ],
+      "thickness": 0.26,
+      "height": 2.5,
+      "openings": [
+        {
+          "id": "op_garage_door",
+          "type": "garage_door",
+          "offset": 3.49,
+          "width": 2.32,
+          "sill": 0.0,
+          "height": 2.1,
+          "label": "Porte garage sectionnelle"
+        }
+      ]
+    },
+    {
+      "id": "rdc_ext_porch_east",
+      "level": "rdc",
+      "kind": "exterior",
+      "p1": [
+        2.13,
+        0.26
+      ],
+      "p2": [
+        2.13,
+        1.6
+      ],
+      "thickness": 0.26,
+      "height": 2.5,
+      "openings": []
+    },
+    {
+      "id": "rdc_ext_porch_south",
+      "level": "rdc",
+      "kind": "exterior",
+      "p1": [
+        0.0,
+        1.73
+      ],
+      "p2": [
+        2.26,
+        1.73
+      ],
+      "thickness": 0.26,
+      "height": 2.5,
+      "openings": [
+        {
+          "id": "op_front_door",
+          "type": "door",
+          "offset": 0.9,
+          "width": 0.84,
+          "sill": 0.0,
+          "height": 2.15,
+          "swing": "in-right",
+          "label": "Porte d'entrée"
+        }
+      ]
+    },
+    {
+      "id": "rdc_ext_west",
+      "level": "rdc",
+      "kind": "exterior",
+      "p1": [
+        0.13,
+        1.86
+      ],
+      "p2": [
+        0.13,
+        9.16
+      ],
+      "thickness": 0.26,
+      "height": 2.5,
+      "openings": [
+        {
+          "id": "op_rdc_w1",
+          "type": "window",
+          "offset": 0.37,
+          "width": 1.16,
+          "sill": 1.0,
+          "height": 1.15,
+          "label": "Fenêtre Entrée"
+        },
+        {
+          "id": "op_rdc_w2",
+          "type": "window",
+          "offset": 2.37,
+          "width": 0.61,
+          "sill": 1.15,
+          "height": 1.0,
+          "label": "Fenêtre Buanderie"
+        }
+      ]
+    },
+    {
+      "id": "rdc_ext_east",
+      "level": "rdc",
+      "kind": "exterior",
+      "p1": [
+        8.83,
+        0.26
+      ],
+      "p2": [
+        8.83,
+        9.16
+      ],
+      "thickness": 0.26,
+      "height": 2.5,
+      "openings": [
+        {
+          "id": "op_rdc_e1",
+          "type": "french_window",
+          "offset": 3.57,
+          "width": 1.49,
+          "sill": 0.0,
+          "height": 2.15,
+          "label": "Baie vitrée Est"
+        }
+      ]
+    },
+    {
+      "id": "rdc_ext_south",
+      "level": "rdc",
+      "kind": "exterior",
+      "p1": [
+        0.26,
+        9.03
+      ],
+      "p2": [
+        8.7,
+        9.03
+      ],
+      "thickness": 0.26,
+      "height": 2.5,
+      "openings": [
+        {
+          "id": "op_rdc_s1",
+          "type": "window",
+          "offset": 0.14,
+          "width": 0.6,
+          "sill": 1.4,
+          "height": 0.75,
+          "label": "Châssis douche"
+        },
+        {
+          "id": "op_rdc_s2",
+          "type": "french_window",
+          "offset": 2.34,
+          "width": 1.3,
+          "sill": 0.0,
+          "height": 2.15,
+          "label": "Porte-fenêtre Suite"
+        },
+        {
+          "id": "op_rdc_s3",
+          "type": "door_glass",
+          "offset": 5.21,
+          "width": 0.99,
+          "sill": 0.0,
+          "height": 2.15,
+          "label": "Porte vitrée Cuisine RDC"
+        },
+        {
+          "id": "op_rdc_s4",
+          "type": "window",
+          "offset": 6.37,
+          "width": 1.51,
+          "sill": 0.95,
+          "height": 1.2,
+          "label": "Fenêtre Cuisine RDC"
+        }
+      ]
+    },
+    {
+      "id": "rdc_int_spine",
+      "level": "rdc",
+      "kind": "interior",
+      "p1": [
+        4.55,
+        0.26
+      ],
+      "p2": [
+        4.55,
+        8.9
+      ],
+      "thickness": 0.1,
+      "height": 2.5,
+      "openings": [
+        {
+          "id": "op_rdc_garage_access",
+          "type": "door",
+          "offset": 2.69,
+          "width": 0.8,
+          "sill": 0.0,
+          "height": 2.04,
+          "swing": "in-right",
+          "label": "Porte Entrée-Studio"
+        }
+      ]
+    },
+    {
+      "id": "rdc_int_stair_west",
+      "level": "rdc",
+      "kind": "interior",
+      "p1": [
+        3.32,
+        1.8
+      ],
+      "p2": [
+        3.32,
+        3.88
+      ],
+      "thickness": 0.08,
+      "height": 2.5,
+      "openings": [
+        {
+          "id": "op_rdc_hall_pass",
+          "type": "open_pass",
+          "offset": 1.15,
+          "width": 0.8,
+          "sill": 0.0,
+          "height": 2.2,
+          "label": "Passage dégagement"
+        }
+      ]
+    },
+    {
+      "id": "rdc_int_placard_north",
+      "level": "rdc",
+      "kind": "interior",
+      "p1": [
+        0.26,
+        3.42
+      ],
+      "p2": [
+        2.65,
+        3.42
+      ],
+      "thickness": 0.08,
+      "height": 2.5,
+      "openings": [
+        {
+          "id": "op_rdc_placard",
+          "type": "sliding_door",
+          "offset": 0.2,
+          "width": 1.95,
+          "sill": 0.0,
+          "height": 2.04,
+          "label": "Façade placard entrée"
+        }
+      ]
+    },
+    {
+      "id": "rdc_int_placard_east",
+      "level": "rdc",
+      "kind": "interior",
+      "p1": [
+        2.65,
+        3.42
+      ],
+      "p2": [
+        2.65,
+        3.92
+      ],
+      "thickness": 0.08,
+      "height": 2.5,
+      "openings": []
+    },
+    {
+      "id": "rdc_int_buanderie_north",
+      "level": "rdc",
+      "kind": "interior",
+      "p1": [
+        0.26,
+        3.92
+      ],
+      "p2": [
+        3.36,
+        3.92
+      ],
+      "thickness": 0.08,
+      "height": 2.5,
+      "openings": []
+    },
+    {
+      "id": "rdc_int_buanderie_east",
+      "level": "rdc",
+      "kind": "interior",
+      "p1": [
+        3.32,
+        3.92
+      ],
+      "p2": [
+        3.32,
+        6.32
+      ],
+      "thickness": 0.08,
+      "height": 2.5,
+      "openings": [
+        {
+          "id": "op_rdc_buanderie",
+          "type": "sliding_door",
+          "offset": 0.7,
+          "width": 1.03,
+          "sill": 0.0,
+          "height": 2.04,
+          "label": "Galandage Eclisse 103x204"
+        }
+      ]
+    },
+    {
+      "id": "rdc_int_suite_north",
+      "level": "rdc",
+      "kind": "interior",
+      "p1": [
+        0.26,
+        6.32
+      ],
+      "p2": [
+        4.5,
+        6.32
+      ],
+      "thickness": 0.08,
+      "height": 2.5,
+      "openings": [
+        {
+          "id": "op_rdc_suite",
+          "type": "door",
+          "offset": 3.18,
+          "width": 0.89,
+          "sill": 0.0,
+          "height": 2.04,
+          "swing": "in-left",
+          "label": "Porte Suite RDC"
+        }
+      ]
+    },
+    {
+      "id": "rdc_int_wc_south",
+      "level": "rdc",
+      "kind": "interior",
+      "p1": [
+        0.26,
+        7.42
+      ],
+      "p2": [
+        1.16,
+        7.42
+      ],
+      "thickness": 0.08,
+      "height": 2.5,
+      "openings": []
+    },
+    {
+      "id": "rdc_int_wc_east",
+      "level": "rdc",
+      "kind": "interior",
+      "p1": [
+        1.16,
+        6.36
+      ],
+      "p2": [
+        1.16,
+        7.42
+      ],
+      "thickness": 0.08,
+      "height": 2.5,
+      "openings": [
+        {
+          "id": "op_rdc_wc",
+          "type": "door",
+          "offset": 0.15,
+          "width": 0.73,
+          "sill": 0.0,
+          "height": 2.04,
+          "swing": "out-right",
+          "label": "Porte WC RDC"
+        }
+      ]
+    },
+    {
+      "id": "rdc_int_room9_south",
+      "level": "rdc",
+      "kind": "interior",
+      "p1": [
+        4.6,
+        2.81
+      ],
+      "p2": [
+        5.35,
+        2.81
+      ],
+      "thickness": 0.08,
+      "height": 2.5,
+      "openings": []
+    },
+    {
+      "id": "rdc_int_room9_east",
+      "level": "rdc",
+      "kind": "interior",
+      "p1": [
+        5.35,
+        0.26
+      ],
+      "p2": [
+        5.35,
+        2.81
+      ],
+      "thickness": 0.06,
+      "height": 2.5,
+      "openings": [
+        {
+          "id": "op_rdc_agem1",
+          "type": "sliding_door",
+          "offset": 0.2,
+          "width": 2.15,
+          "sill": 0.0,
+          "height": 2.2,
+          "label": "Portes dressing Agem 1"
+        }
+      ]
+    },
+    {
+      "id": "rdc_int_room10_north",
+      "level": "rdc",
+      "kind": "interior",
+      "p1": [
+        4.6,
+        4.3
+      ],
+      "p2": [
+        5.28,
+        4.3
+      ],
+      "thickness": 0.08,
+      "height": 2.5,
+      "openings": []
+    },
+    {
+      "id": "rdc_int_room10_east",
+      "level": "rdc",
+      "kind": "interior",
+      "p1": [
+        5.28,
+        4.3
+      ],
+      "p2": [
+        5.28,
+        7.22
+      ],
+      "thickness": 0.06,
+      "height": 2.5,
+      "openings": [
+        {
+          "id": "op_rdc_agem2",
+          "type": "sliding_door",
+          "offset": 0.25,
+          "width": 2.4,
+          "sill": 0.0,
+          "height": 2.2,
+          "label": "Portes dressing Agem 2"
+        }
+      ]
+    },
+    {
+      "id": "rdc_int_kitchen_north",
+      "level": "rdc",
+      "kind": "interior",
+      "p1": [
+        4.6,
+        7.22
+      ],
+      "p2": [
+        8.7,
+        7.22
+      ],
+      "thickness": 0.08,
+      "height": 2.5,
+      "openings": [
+        {
+          "id": "op_rdc_kitchen_open",
+          "type": "open_pass",
+          "offset": 1.0,
+          "width": 1.79,
+          "sill": 0.0,
+          "height": 2.15,
+          "label": "Ouverture Cuisine RDC"
+        }
+      ]
+    },
+    {
+      "id": "r1_ext_north",
+      "level": "etage",
+      "kind": "exterior",
+      "p1": [
+        0.0,
+        0.13
+      ],
+      "p2": [
+        8.96,
+        0.13
+      ],
+      "thickness": 0.26,
+      "height": 2.5,
+      "openings": [
+        {
+          "id": "op_r1_n1",
+          "type": "window",
+          "offset": 0.95,
+          "width": 1.0,
+          "sill": 1.05,
+          "height": 1.1,
+          "label": "Fenêtre Cuisine R+1"
+        },
+        {
+          "id": "op_r1_n2",
+          "type": "window",
+          "offset": 3.49,
+          "width": 0.88,
+          "sill": 1.05,
+          "height": 1.1,
+          "label": "Fenêtre Escalier"
+        },
+        {
+          "id": "op_r1_n3",
+          "type": "french_window",
+          "offset": 5.74,
+          "width": 1.8,
+          "sill": 0.1,
+          "height": 2.05,
+          "label": "Baie Salle à manger"
+        }
+      ]
+    },
+    {
+      "id": "r1_ext_west",
+      "level": "etage",
+      "kind": "exterior",
+      "p1": [
+        0.13,
+        0.26
+      ],
+      "p2": [
+        0.13,
+        9.16
+      ],
+      "thickness": 0.26,
+      "height": 2.5,
+      "openings": [
+        {
+          "id": "op_r1_w1",
+          "type": "window",
+          "offset": 3.14,
+          "width": 0.6,
+          "sill": 1.25,
+          "height": 0.9,
+          "label": "Fenêtre Salle de bain"
+        }
+      ]
+    },
+    {
+      "id": "r1_ext_east",
+      "level": "etage",
+      "kind": "exterior",
+      "p1": [
+        8.83,
+        0.26
+      ],
+      "p2": [
+        8.83,
+        9.16
+      ],
+      "thickness": 0.26,
+      "height": 2.5,
+      "openings": [
+        {
+          "id": "op_r1_e1",
+          "type": "window",
+          "offset": 0.53,
+          "width": 0.72,
+          "sill": 0.95,
+          "height": 1.2,
+          "label": "Fenêtre Est Séjour"
+        }
+      ]
+    },
+    {
+      "id": "r1_ext_south",
+      "level": "etage",
+      "kind": "exterior",
+      "p1": [
+        0.26,
+        9.03
+      ],
+      "p2": [
+        8.7,
+        9.03
+      ],
+      "thickness": 0.26,
+      "height": 2.5,
+      "openings": [
+        {
+          "id": "op_r1_s1",
+          "type": "window",
+          "offset": 0.64,
+          "width": 1.8,
+          "sill": 0.9,
+          "height": 1.25,
+          "label": "Fenêtre Bureau / Ch. 2"
+        },
+        {
+          "id": "op_r1_s2",
+          "type": "french_window",
+          "offset": 3.86,
+          "width": 1.4,
+          "sill": 0.0,
+          "height": 2.15,
+          "label": "Porte-fenêtre Chambre 1"
+        },
+        {
+          "id": "op_r1_s3",
+          "type": "french_window",
+          "offset": 6.48,
+          "width": 1.4,
+          "sill": 0.0,
+          "height": 2.15,
+          "label": "Porte-fenêtre Chambre 2"
+        }
+      ]
+    },
+    {
+      "id": "r1_int_left_spine",
+      "level": "etage",
+      "kind": "interior",
+      "p1": [
+        3.29,
+        0.26
+      ],
+      "p2": [
+        3.29,
+        8.9
+      ],
+      "thickness": 0.1,
+      "height": 2.5,
+      "openings": [
+        {
+          "id": "op_r1_kitchen_pass",
+          "type": "open_pass",
+          "offset": 1.67,
+          "width": 0.9,
+          "sill": 0.0,
+          "height": 2.2,
+          "label": "Ouverture Cuisine"
+        },
+        {
+          "id": "op_r1_bath_door",
+          "type": "sliding_door",
+          "offset": 2.92,
+          "width": 0.83,
+          "sill": 0.0,
+          "height": 2.04,
+          "label": "Galandage verre Eclisse 83x204"
+        },
+        {
+          "id": "op_r1_wc_door",
+          "type": "door",
+          "offset": 3.92,
+          "width": 0.76,
+          "sill": 0.0,
+          "height": 2.04,
+          "swing": "out-right",
+          "label": "Porte WC R+1"
+        },
+        {
+          "id": "op_r1_office_door",
+          "type": "door",
+          "offset": 4.92,
+          "width": 0.83,
+          "sill": 0.0,
+          "height": 2.04,
+          "swing": "in-left",
+          "label": "Porte Bureau / Ch. 2"
+        }
+      ]
+    },
+    {
+      "id": "r1_int_right_spine",
+      "level": "etage",
+      "kind": "interior",
+      "p1": [
+        4.55,
+        0.26
+      ],
+      "p2": [
+        4.55,
+        6.04
+      ],
+      "thickness": 0.1,
+      "height": 2.5,
+      "openings": [
+        {
+          "id": "op_r1_living_open",
+          "type": "open_pass",
+          "offset": 1.69,
+          "width": 1.58,
+          "sill": 0.0,
+          "height": 2.3,
+          "label": "Ouverture Palier-Séjour"
+        }
+      ]
+    },
+    {
+      "id": "r1_int_bath_north",
+      "level": "etage",
+      "kind": "interior",
+      "p1": [
+        0.26,
+        2.98
+      ],
+      "p2": [
+        3.24,
+        2.98
+      ],
+      "thickness": 0.08,
+      "height": 2.5,
+      "openings": []
+    },
+    {
+      "id": "r1_int_wc_north",
+      "level": "etage",
+      "kind": "interior",
+      "p1": [
+        1.84,
+        4.14
+      ],
+      "p2": [
+        3.24,
+        4.14
+      ],
+      "thickness": 0.08,
+      "height": 2.5,
+      "openings": []
+    },
+    {
+      "id": "r1_int_wc_west",
+      "level": "etage",
+      "kind": "interior",
+      "p1": [
+        1.84,
+        4.14
+      ],
+      "p2": [
+        1.84,
+        4.98
+      ],
+      "thickness": 0.08,
+      "height": 2.5,
+      "openings": []
+    },
+    {
+      "id": "r1_int_bath_south",
+      "level": "etage",
+      "kind": "interior",
+      "p1": [
+        0.26,
+        4.98
+      ],
+      "p2": [
+        3.24,
+        4.98
+      ],
+      "thickness": 0.08,
+      "height": 2.5,
+      "openings": []
+    },
+    {
+      "id": "r1_int_bedroom_north",
+      "level": "etage",
+      "kind": "interior",
+      "p1": [
+        3.34,
+        6.04
+      ],
+      "p2": [
+        8.7,
+        6.04
+      ],
+      "thickness": 0.08,
+      "height": 2.5,
+      "openings": [
+        {
+          "id": "op_r1_bedroom_door",
+          "type": "door",
+          "offset": 0.18,
+          "width": 0.88,
+          "sill": 0.0,
+          "height": 2.04,
+          "swing": "in-left",
+          "label": "Porte Chambre principale"
+        }
+      ]
+    },
+    {
+      "id": "r1_int_room8_north",
+      "level": "etage",
+      "kind": "interior",
+      "p1": [
+        7.77,
+        5.05
+      ],
+      "p2": [
+        8.7,
+        5.05
+      ],
+      "thickness": 0.08,
+      "height": 2.5,
+      "openings": []
+    },
+    {
+      "id": "r1_int_room8_west",
+      "level": "etage",
+      "kind": "interior",
+      "p1": [
+        7.77,
+        5.05
+      ],
+      "p2": [
+        7.77,
+        6.0
+      ],
+      "thickness": 0.08,
+      "height": 2.5,
+      "openings": []
+    },
+    {
+      "id": "r1_int_dressing_west",
+      "level": "etage",
+      "kind": "interior",
+      "p1": [
+        8.22,
+        6.08
+      ],
+      "p2": [
+        8.22,
+        8.9
+      ],
+      "thickness": 0.06,
+      "height": 2.5,
+      "openings": [
+        {
+          "id": "op_r1_dressing_open",
+          "type": "open_pass",
+          "offset": 0.4,
+          "width": 2.0,
+          "sill": 0.0,
+          "height": 2.2,
+          "label": "Accès dressing chambre"
+        }
+      ]
+    }
+  ],
+  "rooms": [
+    {
+      "id": "room-rdc-entree",
+      "level": "rdc",
+      "name": "Entrée",
+      "usage": "Entrée & Dégagement",
+      "area_m2": 12.99,
+      "wall_area_m2": 39.73,
+      "color": "#e8e6e1",
+      "label_pos": [
+        3.9,
+        3.6
+      ],
+      "polygon": [
+        [
+          0.26,
+          1.86
+        ],
+        [
+          2.26,
+          1.86
+        ],
+        [
+          2.26,
+          0.26
+        ],
+        [
+          4.5,
+          0.26
+        ],
+        [
+          4.5,
+          6.28
+        ],
+        [
+          3.36,
+          6.28
+        ],
+        [
+          3.36,
+          3.88
+        ],
+        [
+          2.69,
+          3.88
+        ],
+        [
+          2.69,
+          3.38
+        ],
+        [
+          0.26,
+          3.38
+        ]
+      ]
+    },
+    {
+      "id": "room-rdc-placard",
+      "level": "rdc",
+      "name": "Placard entrée",
+      "usage": "Rangement",
+      "area_m2": 0.9,
+      "wall_area_m2": 6.2,
+      "color": "#dcd8d0",
+      "label_pos": [
+        1.45,
+        3.65
+      ],
+      "polygon": [
+        [
+          0.26,
+          3.46
+        ],
+        [
+          2.61,
+          3.46
+        ],
+        [
+          2.61,
+          3.88
+        ],
+        [
+          0.26,
+          3.88
+        ]
+      ]
+    },
+    {
+      "id": "room-rdc-buanderie",
+      "level": "rdc",
+      "name": "Buanderie",
+      "usage": "Buanderie / Cellier",
+      "area_m2": 6.87,
+      "wall_area_m2": 21.4,
+      "color": "#e3e5e8",
+      "label_pos": [
+        1.8,
+        5.15
+      ],
+      "polygon": [
+        [
+          0.26,
+          3.96
+        ],
+        [
+          3.28,
+          3.96
+        ],
+        [
+          3.28,
+          6.28
+        ],
+        [
+          0.26,
+          6.28
+        ]
+      ]
+    },
+    {
+      "id": "room-rdc-wc",
+      "level": "rdc",
+      "name": "WC RDC",
+      "usage": "Sanitaires",
+      "area_m2": 0.8,
+      "wall_area_m2": 8.5,
+      "color": "#dde6ed",
+      "label_pos": [
+        0.71,
+        6.9
+      ],
+      "polygon": [
+        [
+          0.26,
+          6.36
+        ],
+        [
+          1.12,
+          6.36
+        ],
+        [
+          1.12,
+          7.38
+        ],
+        [
+          0.26,
+          7.38
+        ]
+      ]
+    },
+    {
+      "id": "room-rdc-suite",
+      "level": "rdc",
+      "name": "Suite",
+      "usage": "Suite parentale / Bureau RDC",
+      "area_m2": 9.41,
+      "wall_area_m2": 29.13,
+      "color": "#ede8df",
+      "label_pos": [
+        2.85,
+        7.8
+      ],
+      "polygon": [
+        [
+          1.2,
+          6.36
+        ],
+        [
+          4.5,
+          6.36
+        ],
+        [
+          4.5,
+          8.9
+        ],
+        [
+          0.26,
+          8.9
+        ],
+        [
+          0.26,
+          7.46
+        ],
+        [
+          1.2,
+          7.46
+        ]
+      ]
+    },
+    {
+      "id": "room-rdc-garage",
+      "level": "rdc",
+      "name": "Garage",
+      "usage": "Garage aménagé / Atelier",
+      "area_m2": 19.17,
+      "wall_area_m2": 21.5,
+      "color": "#eceae4",
+      "label_pos": [
+        6.9,
+        3.6
+      ],
+      "polygon": [
+        [
+          5.38,
+          0.26
+        ],
+        [
+          8.7,
+          0.26
+        ],
+        [
+          8.7,
+          5.05
+        ],
+        [
+          6.5,
+          5.05
+        ],
+        [
+          6.5,
+          7.18
+        ],
+        [
+          5.31,
+          7.18
+        ],
+        [
+          5.31,
+          4.26
+        ],
+        [
+          4.6,
+          4.26
+        ],
+        [
+          4.6,
+          2.85
+        ],
+        [
+          5.38,
+          2.85
+        ]
+      ]
+    },
+    {
+      "id": "room-rdc-living",
+      "level": "rdc",
+      "name": "Living room RDC",
+      "usage": "Coin salon RDC",
+      "area_m2": 4.7,
+      "wall_area_m2": 9.46,
+      "color": "#eadcc9",
+      "label_pos": [
+        7.6,
+        6.1
+      ],
+      "polygon": [
+        [
+          6.5,
+          5.05
+        ],
+        [
+          8.7,
+          5.05
+        ],
+        [
+          8.7,
+          7.18
+        ],
+        [
+          6.5,
+          7.18
+        ]
+      ]
+    },
+    {
+      "id": "room-rdc-room9",
+      "level": "rdc",
+      "name": "Dressing Nord (room 9)",
+      "usage": "Dressing Agem",
+      "area_m2": 1.9,
+      "wall_area_m2": 11.2,
+      "color": "#dfd9ce",
+      "label_pos": [
+        4.97,
+        1.55
+      ],
+      "polygon": [
+        [
+          4.6,
+          0.26
+        ],
+        [
+          5.32,
+          0.26
+        ],
+        [
+          5.32,
+          2.77
+        ],
+        [
+          4.6,
+          2.77
+        ]
+      ]
+    },
+    {
+      "id": "room-rdc-room10",
+      "level": "rdc",
+      "name": "Dressing Sud (room 10)",
+      "usage": "Dressing Agem",
+      "area_m2": 1.6,
+      "wall_area_m2": 11.0,
+      "color": "#dfd9ce",
+      "label_pos": [
+        4.94,
+        5.75
+      ],
+      "polygon": [
+        [
+          4.6,
+          4.34
+        ],
+        [
+          5.25,
+          4.34
+        ],
+        [
+          5.25,
+          7.18
+        ],
+        [
+          4.6,
+          7.18
+        ]
+      ]
+    },
+    {
+      "id": "room-rdc-kitchen",
+      "level": "rdc",
+      "name": "Kitchen RDC",
+      "usage": "Cuisine d'été / Studio",
+      "area_m2": 6.55,
+      "wall_area_m2": 21.06,
+      "color": "#e2e4e6",
+      "label_pos": [
+        6.65,
+        8.1
+      ],
+      "polygon": [
+        [
+          4.6,
+          7.26
+        ],
+        [
+          8.7,
+          7.26
+        ],
+        [
+          8.7,
+          8.9
+        ],
+        [
+          4.6,
+          8.9
+        ]
+      ]
+    },
+    {
+      "id": "room-r1-kitchen",
+      "level": "etage",
+      "name": "Kitchen",
+      "usage": "Cuisine principale & Dégagement",
+      "area_m2": 14.36,
+      "wall_area_m2": 45.91,
+      "color": "#dedbd6",
+      "label_pos": [
+        2.05,
+        1.85
+      ],
+      "polygon": [
+        [
+          0.26,
+          0.26
+        ],
+        [
+          3.24,
+          0.26
+        ],
+        [
+          3.24,
+          1.95
+        ],
+        [
+          4.5,
+          1.95
+        ],
+        [
+          4.5,
+          6.0
+        ],
+        [
+          3.34,
+          6.0
+        ],
+        [
+          3.34,
+          2.94
+        ],
+        [
+          0.26,
+          2.94
+        ]
+      ]
+    },
+    {
+      "id": "room-r1-bathroom",
+      "level": "etage",
+      "name": "Bathroom",
+      "usage": "Salle de bain (baignoire)",
+      "area_m2": 4.4,
+      "wall_area_m2": 21.8,
+      "color": "#d7e3ea",
+      "label_pos": [
+        1.55,
+        3.65
+      ],
+      "polygon": [
+        [
+          0.26,
+          3.02
+        ],
+        [
+          3.24,
+          3.02
+        ],
+        [
+          3.24,
+          4.1
+        ],
+        [
+          1.8,
+          4.1
+        ],
+        [
+          1.8,
+          4.94
+        ],
+        [
+          0.26,
+          4.94
+        ]
+      ]
+    },
+    {
+      "id": "room-r1-wc",
+      "level": "etage",
+      "name": "Bathroom 2 (WC)",
+      "usage": "WC indépendant étage",
+      "area_m2": 1.0,
+      "wall_area_m2": 10.2,
+      "color": "#cde0eb",
+      "label_pos": [
+        2.54,
+        4.56
+      ],
+      "polygon": [
+        [
+          1.88,
+          4.18
+        ],
+        [
+          3.24,
+          4.18
+        ],
+        [
+          3.24,
+          4.94
+        ],
+        [
+          1.88,
+          4.94
+        ]
+      ]
+    },
+    {
+      "id": "room-r1-office",
+      "level": "etage",
+      "name": "Kitchen 2 (Bureau / Ch. 2)",
+      "usage": "Bureau / Chambre d'amis",
+      "area_m2": 11.34,
+      "wall_area_m2": 29.92,
+      "color": "#e8CFA8",
+      "label_pos": [
+        1.75,
+        6.95
+      ],
+      "polygon": [
+        [
+          0.26,
+          5.02
+        ],
+        [
+          3.24,
+          5.02
+        ],
+        [
+          3.24,
+          8.9
+        ],
+        [
+          0.26,
+          8.9
+        ]
+      ]
+    },
+    {
+      "id": "room-r1-living",
+      "level": "etage",
+      "name": "Living room",
+      "usage": "Séjour & Salle à manger",
+      "area_m2": 20.51,
+      "wall_area_m2": 32.15,
+      "color": "#ebd2a9",
+      "label_pos": [
+        6.55,
+        3.15
+      ],
+      "polygon": [
+        [
+          4.6,
+          0.26
+        ],
+        [
+          8.7,
+          0.26
+        ],
+        [
+          8.7,
+          5.01
+        ],
+        [
+          7.73,
+          5.01
+        ],
+        [
+          7.73,
+          6.0
+        ],
+        [
+          4.6,
+          6.0
+        ]
+      ]
+    },
+    {
+      "id": "room-r1-room8",
+      "level": "etage",
+      "name": "Gaine / Rangement (room 8)",
+      "usage": "Volume technique / Cheminée",
+      "area_m2": 0.9,
+      "wall_area_m2": 9.4,
+      "color": "#c8c3ba",
+      "label_pos": [
+        8.23,
+        5.52
+      ],
+      "polygon": [
+        [
+          7.81,
+          5.09
+        ],
+        [
+          8.7,
+          5.09
+        ],
+        [
+          8.7,
+          6.0
+        ],
+        [
+          7.81,
+          6.0
+        ]
+      ]
+    },
+    {
+      "id": "room-r1-bedroom",
+      "level": "etage",
+      "name": "Bedroom",
+      "usage": "Chambre parentale",
+      "area_m2": 13.62,
+      "wall_area_m2": 26.97,
+      "color": "#dcc7b8",
+      "label_pos": [
+        5.75,
+        7.5
+      ],
+      "polygon": [
+        [
+          3.34,
+          6.08
+        ],
+        [
+          8.19,
+          6.08
+        ],
+        [
+          8.19,
+          8.9
+        ],
+        [
+          3.34,
+          8.9
+        ]
+      ]
+    },
+    {
+      "id": "room-r1-dressing",
+      "level": "etage",
+      "name": "Dressing (Kitchen 3)",
+      "usage": "Dressing chambre",
+      "area_m2": 1.2,
+      "wall_area_m2": 13.0,
+      "color": "#e5d5b5",
+      "label_pos": [
+        8.45,
+        7.5
+      ],
+      "polygon": [
+        [
+          8.25,
+          6.08
+        ],
+        [
+          8.7,
+          6.08
+        ],
+        [
+          8.7,
+          8.9
+        ],
+        [
+          8.25,
+          8.9
+        ]
+      ]
+    }
+  ],
+  "stairs": {
+    "id": "stair_main",
+    "type": "half_turn_winder",
+    "bounds": {
+      "x1": 2.26,
+      "y1": 0.26,
+      "x2": 4.5,
+      "y2": 1.95
+    },
+    "z_bottom": 0.0,
+    "z_top": 2.7,
+    "num_steps": 15
+  },
+  "fixtures": [
+    {
+      "id": "fx_rdc_shower",
+      "level": "rdc",
+      "category": "sanitary",
+      "label": "Douche Suite",
+      "x": 0.28,
+      "y": 8.05,
+      "w": 1.4,
+      "d": 0.82,
+      "h": 0.12,
+      "color": "#f4f7f9"
+    },
+    {
+      "id": "fx_rdc_wc",
+      "level": "rdc",
+      "category": "sanitary",
+      "label": "WC Optimo",
+      "x": 0.3,
+      "y": 6.8,
+      "w": 0.55,
+      "d": 0.38,
+      "h": 0.42,
+      "color": "#ffffff"
+    },
+    {
+      "id": "fx_rdc_daybed",
+      "level": "rdc",
+      "category": "furniture",
+      "label": "Banquette / Lit Suite",
+      "x": 3.72,
+      "y": 7.4,
+      "w": 0.75,
+      "d": 1.3,
+      "h": 0.65,
+      "color": "#d6e4ea"
+    },
+    {
+      "id": "fx_rdc_desk",
+      "level": "rdc",
+      "category": "furniture",
+      "label": "Bureau Studio RDC",
+      "x": 8.0,
+      "y": 2.65,
+      "w": 0.68,
+      "d": 1.5,
+      "h": 0.75,
+      "color": "#7b583b"
+    },
+    {
+      "id": "fx_rdc_tv_unit",
+      "level": "rdc",
+      "category": "furniture",
+      "label": "Meuble TV RDC",
+      "x": 6.75,
+      "y": 6.72,
+      "w": 1.6,
+      "d": 0.42,
+      "h": 0.5,
+      "color": "#d5b488"
+    },
+    {
+      "id": "fx_rdc_kitchen_L1",
+      "level": "rdc",
+      "category": "kitchen",
+      "label": "Linéaire Cuisine RDC Sud",
+      "x": 6.5,
+      "y": 8.28,
+      "w": 2.18,
+      "d": 0.6,
+      "h": 0.9,
+      "color": "#333333"
+    },
+    {
+      "id": "fx_rdc_kitchen_L2",
+      "level": "rdc",
+      "category": "kitchen",
+      "label": "Retour Cuisine RDC Est",
+      "x": 8.08,
+      "y": 7.28,
+      "w": 0.6,
+      "d": 1.0,
+      "h": 0.9,
+      "color": "#333333"
+    },
+    {
+      "id": "fx_rdc_buanderie_bench",
+      "level": "rdc",
+      "category": "storage",
+      "label": "Plan Buanderie",
+      "x": 1.5,
+      "y": 3.98,
+      "w": 1.75,
+      "d": 0.62,
+      "h": 0.9,
+      "color": "#454545"
+    },
+    {
+      "id": "fx_r1_kitchen_north",
+      "level": "etage",
+      "category": "kitchen",
+      "label": "Plan Cuisine Nord (Évier)",
+      "x": 0.86,
+      "y": 0.28,
+      "w": 2.35,
+      "d": 0.62,
+      "h": 0.9,
+      "color": "#2f2f2f"
+    },
+    {
+      "id": "fx_r1_kitchen_west",
+      "level": "etage",
+      "category": "kitchen",
+      "label": "Plan Cuisine Ouest (Cuisson)",
+      "x": 0.28,
+      "y": 0.28,
+      "w": 0.6,
+      "d": 2.62,
+      "h": 0.9,
+      "color": "#2f2f2f"
+    },
+    {
+      "id": "fx_r1_bathtub",
+      "level": "etage",
+      "category": "sanitary",
+      "label": "Baignoire",
+      "x": 0.28,
+      "y": 4.22,
+      "w": 1.5,
+      "d": 0.7,
+      "h": 0.58,
+      "color": "#ffffff"
+    },
+    {
+      "id": "fx_r1_vanity",
+      "level": "etage",
+      "category": "sanitary",
+      "label": "Meuble vasque",
+      "x": 0.6,
+      "y": 3.04,
+      "w": 0.9,
+      "d": 0.48,
+      "h": 0.85,
+      "color": "#ffffff"
+    },
+    {
+      "id": "fx_r1_wc",
+      "level": "etage",
+      "category": "sanitary",
+      "label": "WC suspendu R+1",
+      "x": 1.92,
+      "y": 4.36,
+      "w": 0.54,
+      "d": 0.38,
+      "h": 0.42,
+      "color": "#ffffff"
+    },
+    {
+      "id": "fx_r1_dining_table",
+      "level": "etage",
+      "category": "furniture",
+      "label": "Table Salle à manger Edie",
+      "x": 5.65,
+      "y": 0.95,
+      "w": 1.8,
+      "d": 0.92,
+      "h": 0.75,
+      "color": "#4a433d"
+    },
+    {
+      "id": "fx_r1_piano",
+      "level": "etage",
+      "category": "furniture",
+      "label": "Piano droit",
+      "x": 8.2,
+      "y": 1.85,
+      "w": 0.48,
+      "d": 1.45,
+      "h": 1.18,
+      "color": "#262626"
+    },
+    {
+      "id": "fx_r1_sofa_main",
+      "level": "etage",
+      "category": "furniture",
+      "label": "Canapé d'angle Séjour",
+      "x": 5.35,
+      "y": 2.95,
+      "w": 2.55,
+      "d": 1.05,
+      "h": 0.82,
+      "color": "#eae6e1"
+    },
+    {
+      "id": "fx_r1_sofa_chaise",
+      "level": "etage",
+      "category": "furniture",
+      "label": "Méridienne Canapé",
+      "x": 6.95,
+      "y": 4.0,
+      "w": 0.95,
+      "d": 1.15,
+      "h": 0.82,
+      "color": "#eae6e1"
+    },
+    {
+      "id": "fx_r1_tv_unit",
+      "level": "etage",
+      "category": "furniture",
+      "label": "Meuble TV Gautier Natura + Sony 55\"",
+      "x": 5.35,
+      "y": 5.56,
+      "w": 2.25,
+      "d": 0.42,
+      "h": 0.52,
+      "color": "#d9c29c"
+    },
+    {
+      "id": "fx_r1_bed",
+      "level": "etage",
+      "category": "furniture",
+      "label": "Lit Sunberry 160×200",
+      "x": 5.3,
+      "y": 6.72,
+      "w": 2.05,
+      "d": 1.7,
+      "h": 0.58,
+      "color": "#cfd3dc"
+    },
+    {
+      "id": "fx_r1_bed_desk",
+      "level": "etage",
+      "category": "furniture",
+      "label": "Coiffeuse / Bureau Chambre",
+      "x": 3.38,
+      "y": 6.9,
+      "w": 0.62,
+      "d": 1.1,
+      "h": 0.75,
+      "color": "#6e4e3a"
+    },
+    {
+      "id": "fx_r1_office_sofa",
+      "level": "etage",
+      "category": "furniture",
+      "label": "Canapé-lit Bureau (Ch. 2)",
+      "x": 0.52,
+      "y": 7.42,
+      "w": 1.45,
+      "d": 1.35,
+      "h": 0.78,
+      "color": "#9b9d9e"
+    },
+    {
+      "id": "fx_r1_office_desk",
+      "level": "etage",
+      "category": "furniture",
+      "label": "Grand Bureau double écran",
+      "x": 2.58,
+      "y": 6.25,
+      "w": 0.64,
+      "d": 2.4,
+      "h": 0.75,
+      "color": "#d7ad79"
+    }
+  ],
+  "products_catalog": [
+    {
+      "brand": "Eclisse",
+      "name": "Porte coulissante bois à galandage Syntesis® Line (LP 103 × HP 204 cm)",
+      "qty": 1,
+      "category": "Menuiserie"
+    },
+    {
+      "brand": "Eclisse",
+      "name": "Porte coulissante verre translucide Syntesis® Line (LP 83 × HP 204 cm)",
+      "qty": 1,
+      "category": "Menuiserie"
+    },
+    {
+      "brand": "Agem",
+      "name": "Portes de dressing coulissantes sur-mesure (modèle 1)",
+      "qty": 1,
+      "price_eur": 700,
+      "category": "Menuiserie"
+    },
+    {
+      "brand": "Agem",
+      "name": "Portes de dressing coulissantes sur-mesure (modèle 2)",
+      "qty": 1,
+      "price_eur": 1030,
+      "category": "Menuiserie"
+    },
+    {
+      "brand": "Woodupp",
+      "name": "Panneaux acoustiques muraux tasseaux bois (panel 01 à panel 15)",
+      "qty": 15,
+      "category": "Revêtement mural"
+    },
+    {
+      "brand": "Castorama",
+      "name": "Pack WC Optimo",
+      "qty": 1,
+      "price_eur": 175,
+      "category": "Sanitaire"
+    },
+    {
+      "brand": "Legrand",
+      "name": "Thermostat connecté Smarther",
+      "qty": 1,
+      "category": "Domotique"
+    },
+    {
+      "brand": "Maisons du Monde",
+      "name": "Lit 160 × 200 cm Sunberry",
+      "qty": 1,
+      "category": "Mobilier"
+    },
+    {
+      "brand": "Maisons du Monde",
+      "name": "Banquette 1 place gris anthracite NIO",
+      "qty": 1,
+      "price_eur": 199,
+      "category": "Mobilier"
+    },
+    {
+      "brand": "Maisons du Monde",
+      "name": "Portant 1 tiroir acacia massif noir et métal doré Jagger",
+      "qty": 1,
+      "price_eur": 350,
+      "category": "Mobilier"
+    },
+    {
+      "brand": "Maisons du Monde",
+      "name": "Lampadaire 3 spots métal noir JOHNSON",
+      "qty": 1,
+      "price_eur": 140,
+      "category": "Luminaire"
+    },
+    {
+      "brand": "Maisons du Monde",
+      "name": "Lampe de bureau hévéa DREAM",
+      "qty": 1,
+      "price_eur": 50,
+      "category": "Luminaire"
+    },
+    {
+      "brand": "Gautier",
+      "name": "Meuble TV 2 portes 1 niche NATURA",
+      "qty": 1,
+      "category": "Mobilier"
+    },
+    {
+      "brand": "Opendesk",
+      "name": "Table de repas Edie",
+      "qty": 1,
+      "price_eur": 424,
+      "category": "Mobilier"
+    },
+    {
+      "brand": "Opendesk",
+      "name": "Bureau Slim",
+      "qty": 1,
+      "price_eur": 245,
+      "category": "Mobilier"
+    },
+    {
+      "brand": "Duehome",
+      "name": "Chaise de bureau Freshchair",
+      "qty": 1,
+      "price_eur": 114,
+      "category": "Mobilier"
+    },
+    {
+      "brand": "Sony",
+      "name": "TV LED 55\" 4K UHD Bravia Google TV KD55X89J",
+      "qty": 1,
+      "category": "Multimédia"
+    },
+    {
+      "brand": "Samsung",
+      "name": "Smart TV 55\" Series 6 H6240 Full HD LED",
+      "qty": 1,
+      "category": "Multimédia"
+    },
+    {
+      "brand": "Alinea",
+      "name": "Suspension / Déco KINNA",
+      "qty": 1,
+      "category": "Décoration"
+    },
+    {
+      "brand": "Sklum",
+      "name": "Rideau en bambou Cirkel",
+      "qty": 1,
+      "category": "Décoration"
+    },
+    {
+      "brand": "Crate&Barrel",
+      "name": "Plante Oiseau de Paradis artificielle",
+      "qty": 1,
+      "category": "Décoration"
+    },
+    {
+      "brand": "CB2",
+      "name": "Plante Monstera en pot 29\"",
+      "qty": 1,
+      "category": "Décoration"
+    },
+    {
+      "brand": "Neon Yard",
+      "name": "Enseigne lumineuse Néon",
+      "qty": 1,
+      "category": "Luminaire"
+    },
+    {
+      "brand": "Etsy / Urban Outfitters",
+      "name": "Cadres & affiches murales (lot de 4 références)",
+      "qty": 4,
+      "category": "Décoration"
+    }
+  ]
+}
