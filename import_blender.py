@@ -15,9 +15,9 @@ if not os.path.exists(glb_path):
 
 bpy.ops.import_scene.gltf(filepath=glb_path)
 
-# Organisation en collections Blender propres (RDC / 1er Étage / Extérieur)
+# Organisation en collections Blender propres (RDC / 1er Étage / Toiture / Extérieur)
 cols = {}
-for cname in ("0_Rez_de_chaussee", "1_Premier_etage", "2_Exterieur"):
+for cname in ("0_Rez_de_chaussee", "1_Premier_etage", "2_Toiture", "3_Exterieur"):
     col = bpy.data.collections.get(cname) or bpy.data.collections.new(cname)
     if col.name not in bpy.context.scene.collection.children:
         bpy.context.scene.collection.children.link(col)
@@ -29,11 +29,13 @@ for obj in list(bpy.context.scene.objects):
         target = cols["0_Rez_de_chaussee"]
     elif obj.name.startswith("Etage_"):
         target = cols["1_Premier_etage"]
+    elif obj.name.startswith("Toiture_"):
+        target = cols["2_Toiture"]
     elif obj.name.startswith("Ext_"):
-        target = cols["2_Exterieur"]
+        target = cols["3_Exterieur"]
     if target:
         for c in list(obj.users_collection):
             c.objects.unlink(obj)
         target.objects.link(obj)
 
-print("Villa Elise importée et classée en collections RDC / 1er Étage / Extérieur !")
+print("Villa Elise importée et classée en collections RDC / 1er Étage / Toiture / Extérieur !")

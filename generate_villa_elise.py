@@ -43,7 +43,7 @@ VILLA_DATA = {
         "source_url": "https://home.by.me/en/project/1034d951facbc3adb2670ec/villa-elise-2",
         "units": "meters",
         "calibration_px_per_meter": 57.0,
-        "envelope": {"width_x": 8.96, "depth_y": 9.16, "total_height_z": 5.40},
+        "envelope": {"width_x": 8.96, "depth_y": 9.16, "total_height_z": 8.28},
         "reported_total_surface_m2": 134.0,
     },
     "levels": [
@@ -413,25 +413,35 @@ VILLA_DATA = {
         {"brand": "CB2", "name": "Plante Monstera en pot 29\"", "qty": 1, "category": "Décoration"},
         {"brand": "Neon Yard", "name": "Enseigne lumineuse Néon", "qty": 1, "category": "Luminaire"},
         {"brand": "Etsy / Urban Outfitters", "name": "Cadres & affiches murales (lot de 4 références)", "qty": 4, "category": "Décoration"},
-    ]
+    ],
+    "roof": {
+        "type": "hipped_4_slopes",
+        "label": "Toiture 4 pans en pavillon (tuiles mécaniques brun-ardoise)",
+        "overhang": 0.38,
+        "fascia_bottom_z": 5.20,
+        "eaves_z": 5.34,
+        "ridge_z": 8.15,
+        "pitch_deg": 30.0,
+        "eaves_bounds": {"x1": -0.38, "y1": -0.38, "x2": 9.34, "y2": 9.54},
+        "ridge_segment": {"x": 4.48, "y1": 4.48, "y2": 4.68},
+        "chimney_west": {
+            "x1": 2.35, "y1": 4.85, "x2": 2.88, "y2": 5.55,
+            "z_base": 6.20, "z_top": 7.92, "pots_z_top": 8.26, "num_pots": 2,
+        },
+        "flue_east": {
+            "x": 6.75, "y": 3.55, "half_size": 0.08, "z_base": 6.20, "z_top": 7.82,
+        },
+    },
+    "exterior_features": {
+        "porch_column": {"x": 0.20, "y": 0.20, "half_size": 0.11, "z_bottom": 0.00, "z_top": 2.50},
+        "north_balcony": {"x1": 5.45, "y1": -0.78, "x2": 7.85, "y2": 0.00, "slab_z1": 2.54, "slab_z2": 2.70, "railing_z_top": 3.62},
+    },
 }
 
 
 # ==============================================================================
 # 2. MOTEUR GÉOMÉTRIQUE 3D (Maillage boîtes + découpes booléennes ouvertures)
 # ==============================================================================
-# Convention glTF / OBJ :
-#   glTF 2.0 utilise +Y vers le haut (Up), +X vers la droite (Est), +Z vers l'avant (Sud)
-#   Donc un point plan (x_plan, y_plan, z_elev) correspond en 3D standard glTF/OBJ à :
-#       X_3d = x_plan
-#       Y_3d = z_elev
-#       Z_3d = y_plan
-#   (Orientation directe main droite : X × Y = Z -> Est × Haut = Sud ? Attention :
-#    En repère main droite : (+X Est) × (+Y Haut) = (+Z) ?
-#    Vérifions : X=(1,0,0), Y=(0,1,0) => X × Y = (0,0,1) = +Z !
-#    Si +X est à droite (Est) et +Y est vers le haut, alors +Z pointe VERS l'observateur (Sud, bas du plan 2D) !
-#    OUI ! X(droite/Est) × Y(haut) = +Z(vers le bas du plan / Sud) est un repère 3D main droite PARFAIT sans aucune inversion miroir !)
-
 class MeshPart:
     def __init__(self, name: str, material: str):
         self.name = name
@@ -439,6 +449,13 @@ class MeshPart:
         self.positions: list[tuple[float, float, float]] = []
         self.normals: list[tuple[float, float, float]] = []
         self.indices: list[int] = []
+
+    def add_tri(self, p0, p1, p2, normal):
+        """Ajoute un triangle orienté dans le sens anti-horaire vu de l'extérieur."""
+        base = len(self.positions)
+        self.positions.extend([p0, p1, p2])
+        self.normals.extend([normal, normal, normal])
+        self.indices.extend([base, base + 1, base + 2])
 
     def add_quad(self, p0, p1, p2, p3, normal):
         """Ajoute un quad orienté dans le sens anti-horaire vu de l'extérieur (normale sortante)."""
@@ -448,11 +465,6 @@ class MeshPart:
         self.indices.extend([base, base + 1, base + 2, base, base + 2, base + 3])
 
     def add_box_local(self, origin, u_axis, v_axis, w_axis, u0, u1, v0, v1, w0, w1):
-        """
-        Ajoute un parallélépipède dans le repère orthonormé direct (u_axis, v_axis, w_axis) :
-          u = le long du mur, v = épaisseur normale horizontale (u × up ? vérifions!), w = hauteur (+Y_3d = (0,1,0)).
-        Pour garantir des normales sortantes exactes, on vérifie le déterminant de (u, v, w).
-        """
         def pt(u, v, w):
             return (
                 round(origin[0] + u * u_axis[0] + v * v_axis[0] + w * w_axis[0], 4),
@@ -460,7 +472,6 @@ class MeshPart:
                 round(origin[2] + u * u_axis[2] + v * v_axis[2] + w * w_axis[2], 4),
             )
 
-        # Déterminant det([u, v, w])
         cx = u_axis[1]*v_axis[2] - u_axis[2]*v_axis[1]
         cy = u_axis[2]*v_axis[0] - u_axis[0]*v_axis[2]
         cz = u_axis[0]*v_axis[1] - u_axis[1]*v_axis[0]
@@ -471,53 +482,73 @@ class MeshPart:
 
         def neg(a): return (-a[0], -a[1], -a[2])
 
-        # 8 sommets (u, v, w) dans un repère main droite (u × v = w)
         p000 = pt(u0, v0, w0); p100 = pt(u1, v0, w0)
         p110 = pt(u1, v1, w0); p010 = pt(u0, v1, w0)
         p001 = pt(u0, v0, w1); p101 = pt(u1, v0, w1)
         p111 = pt(u1, v1, w1); p011 = pt(u0, v1, w1)
 
-        # Face -v (normale -v_axis) : (u0->u1, w0->w1) -> (p000, p100, p101, p001) : (u) × (w) = -v !
         self.add_quad(p000, p100, p101, p001, neg(v_axis))
-        # Face +v (normale +v_axis) : (p110, p010, p011, p111) : (-u) × (w) = +v !
         self.add_quad(p110, p010, p011, p111, v_axis)
-        # Face -u (normale -u_axis) : (p010, p000, p001, p011) : (-v) × (w) = -u !
         self.add_quad(p010, p000, p001, p011, neg(u_axis))
-        # Face +u (normale +u_axis) : (p100, p110, p111, p101) : (+v) × (w) = +u !
         self.add_quad(p100, p110, p111, p101, u_axis)
-        # Face +w (haut, normale +w_axis) : (p001, p101, p111, p011) : (+u) × (+v) = +w !
         self.add_quad(p001, p101, p111, p011, w_axis)
-        # Face -w (bas, normale -w_axis) : (p010, p110, p100, p000) : (+u) × (-v) = -w !
         self.add_quad(p010, p110, p100, p000, neg(w_axis))
 
     def add_aabb_plan(self, x1, y1, x2, y2, z1, z2):
         """Boîte alignée sur les axes du plan (x1..x2, y1..y2, élévation z1..z2)."""
         self.add_box_local(
             (0.0, 0.0, 0.0),
-            (1.0, 0.0, 0.0),   # u = +X (Est)
-            (0.0, 1.0, 0.0),   # v = +Y_3d (Haut) -> u × v = +Z_3d (Sud)
-            (0.0, 0.0, 1.0),   # w = +Z_3d (Sud)
+            (1.0, 0.0, 0.0),
+            (0.0, 1.0, 0.0),
+            (0.0, 0.0, 1.0),
             min(x1, x2), max(x1, x2),
             min(z1, z2), max(z1, z2),
             min(y1, y2), max(y1, y2),
         )
 
+    def add_beam_3d(self, p_start, p_end, half_w: float = 0.055, half_h: float = 0.055):
+        """Poutre / arêtier 3D orienté le long du segment 3D p_start -> p_end (repère glTF X, Y_up, Z)."""
+        dx = p_end[0] - p_start[0]
+        dy = p_end[1] - p_start[1]
+        dz = p_end[2] - p_start[2]
+        L = math.sqrt(dx*dx + dy*dy + dz*dz)
+        if L < 1e-4:
+            return
+        u = (dx / L, dy / L, dz / L)
+        # v horizontal perpendiculaire à u : u × (0,1,0) = (-u_z, 0, u_x)
+        vx, vz = -u[2], u[0]
+        vl = math.hypot(vx, vz)
+        if vl < 1e-4:
+            v = (1.0, 0.0, 0.0)
+        else:
+            v = (vx / vl, 0.0, vz / vl)
+        # w = u × v
+        w = (
+            u[1]*v[2] - u[2]*v[1],
+            u[2]*v[0] - u[0]*v[2],
+            u[0]*v[1] - u[1]*v[0],
+        )
+        self.add_box_local(p_start, u, v, w, 0.0, L, -half_w, half_w, -half_h, half_h)
+
 
 MATERIALS = {
-    "wall_ext":   {"rgba": (0.93, 0.92, 0.90, 1.0), "roughness": 0.85, "metallic": 0.0},
+    "wall_ext":   {"rgba": (0.93, 0.91, 0.87, 1.0), "roughness": 0.85, "metallic": 0.0},
     "wall_int":   {"rgba": (0.97, 0.96, 0.94, 1.0), "roughness": 0.80, "metallic": 0.0},
     "slab_rdc":   {"rgba": (0.86, 0.84, 0.80, 1.0), "roughness": 0.75, "metallic": 0.0},
     "slab_etage": {"rgba": (0.83, 0.72, 0.56, 1.0), "roughness": 0.65, "metallic": 0.0},
     "driveway":   {"rgba": (0.45, 0.46, 0.47, 1.0), "roughness": 0.95, "metallic": 0.0},
     "frame_dark": {"rgba": (0.18, 0.19, 0.21, 1.0), "roughness": 0.45, "metallic": 0.2},
     "door_panel": {"rgba": (0.88, 0.86, 0.83, 1.0), "roughness": 0.55, "metallic": 0.0},
-    "garage_door":{"rgba": (0.82, 0.83, 0.85, 1.0), "roughness": 0.50, "metallic": 0.15},
+    "garage_door":{"rgba": (0.88, 0.89, 0.90, 1.0), "roughness": 0.50, "metallic": 0.15},
     "glass":      {"rgba": (0.58, 0.78, 0.92, 0.35), "roughness": 0.10, "metallic": 0.05},
     "stair_wood": {"rgba": (0.84, 0.74, 0.58, 1.0), "roughness": 0.55, "metallic": 0.0},
     "furn_wood":  {"rgba": (0.55, 0.39, 0.25, 1.0), "roughness": 0.60, "metallic": 0.0},
     "furn_dark":  {"rgba": (0.20, 0.20, 0.22, 1.0), "roughness": 0.50, "metallic": 0.05},
     "furn_soft":  {"rgba": (0.86, 0.84, 0.81, 1.0), "roughness": 0.85, "metallic": 0.0},
     "sanitary":   {"rgba": (0.97, 0.98, 0.99, 1.0), "roughness": 0.25, "metallic": 0.0},
+    "roof_tile":  {"rgba": (0.33, 0.26, 0.24, 1.0), "roughness": 0.78, "metallic": 0.02},
+    "roof_ridge": {"rgba": (0.42, 0.33, 0.30, 1.0), "roughness": 0.72, "metallic": 0.04},
+    "zinc_metal": {"rgba": (0.62, 0.65, 0.68, 1.0), "roughness": 0.38, "metallic": 0.65},
 }
 
 
@@ -659,6 +690,115 @@ def build_3d_meshes(data: dict) -> list[MeshPart]:
         mat = "sanitary" if cat == "sanitary" else ("furn_dark" if cat == "kitchen" else ("furn_soft" if "sofa" in fx["id"] or "bed" in fx["id"] else "furn_wood"))
         mp = get_part(f"{prefix}_Mobilier_{cat.capitalize()}", mat)
         mp.add_aabb_plan(fx["x"], fx["y"], fx["x"] + fx["w"], fx["y"] + fx["d"], z0, z0 + fx["h"])
+
+    # 5. Éléments architecturaux de façade (vus sur Street View : poteau du porche NO + balcon fer forgé Nord)
+    ext_f = data.get("exterior_features", {})
+    if "porch_column" in ext_f:
+        pc = ext_f["porch_column"]
+        hs = pc["half_size"]
+        col_part = get_part("RDC_Poteau_Porche", "wall_ext")
+        col_part.add_aabb_plan(pc["x"] - hs, pc["y"] - hs, pc["x"] + hs, pc["y"] + hs, pc["z_bottom"], pc["z_top"])
+
+    if "north_balcony" in ext_f:
+        nb = ext_f["north_balcony"]
+        bslab = get_part("Etage_Balcon_Dalle", "wall_ext")
+        bslab.add_aabb_plan(nb["x1"], nb["y1"], nb["x2"], nb["y2"], nb["slab_z1"], nb["slab_z2"])
+        brail = get_part("Etage_Balcon_GardeCorps", "frame_dark")
+        rt = nb["railing_z_top"]
+        sb = nb["slab_z2"]
+        # Lisses haute et basse (façade Nord + 2 retours latéraux)
+        for z_bar in (sb + 0.08, rt - 0.04):
+            brail.add_aabb_plan(nb["x1"], nb["y1"], nb["x2"], nb["y1"] + 0.04, z_bar, z_bar + 0.04)
+            brail.add_aabb_plan(nb["x1"], nb["y1"], nb["x1"] + 0.04, nb["y2"], z_bar, z_bar + 0.04)
+            brail.add_aabb_plan(nb["x2"] - 0.04, nb["y1"], nb["x2"], nb["y2"], z_bar, z_bar + 0.04)
+        # Barreaux verticaux en fer forgé
+        n_bars = 15
+        for i in range(n_bars + 1):
+            bx = nb["x1"] + i * (nb["x2"] - nb["x1"] - 0.03) / n_bars
+            brail.add_aabb_plan(bx, nb["y1"], bx + 0.03, nb["y1"] + 0.03, sb, rt)
+        for i in range(1, 4):
+            by = nb["y1"] + i * (nb["y2"] - nb["y1"]) / 4.0
+            brail.add_aabb_plan(nb["x1"], by, nb["x1"] + 0.03, by + 0.03, sb, rt)
+            brail.add_aabb_plan(nb["x2"] - 0.03, by, nb["x2"], by + 0.03, sb, rt)
+
+    # 6. Toiture 4 pans en pavillon (débords, bandeaux, gouttières zinc, 4 versants tuiles, arêtiers, cheminée double & conduit)
+    if "roof" in data:
+        rf = data["roof"]
+        eb = rf["eaves_bounds"]
+        rs = rf["ridge_segment"]
+        zf = rf["fascia_bottom_z"]
+        ye = rf["eaves_z"]
+        yr = rf["ridge_z"]
+
+        # Sous-face & bandeau périphérique blanc cassé
+        soffit = get_part("Toiture_SousFace_Bandeau", "wall_ext")
+        soffit.add_aabb_plan(eb["x1"], eb["y1"], eb["x2"], eb["y2"], zf, ye)
+
+        # Gouttières périphériques en zinc
+        gut = get_part("Toiture_Gouttieres", "zinc_metal")
+        g_out = 0.045
+        gut.add_aabb_plan(eb["x1"] - g_out, eb["y1"] - g_out, eb["x2"] + g_out, eb["y1"], ye - 0.06, ye + 0.02)
+        gut.add_aabb_plan(eb["x1"] - g_out, eb["y2"], eb["x2"] + g_out, eb["y2"] + g_out, ye - 0.06, ye + 0.02)
+        gut.add_aabb_plan(eb["x1"] - g_out, eb["y1"], eb["x1"], eb["y2"], ye - 0.06, ye + 0.02)
+        gut.add_aabb_plan(eb["x2"], eb["y1"], eb["x2"] + g_out, eb["y2"], ye - 0.06, ye + 0.02)
+
+        # 4 versants inclinés en tuiles brun-ardoise (repère glTF : X, Y_up=z_elev, Z=y_plan)
+        slopes = get_part("Toiture_Versants_Tuiles", "roof_tile")
+        c_nw = (eb["x1"], ye, eb["y1"])
+        c_ne = (eb["x2"], ye, eb["y1"])
+        c_se = (eb["x2"], ye, eb["y2"])
+        c_sw = (eb["x1"], ye, eb["y2"])
+        c_mn = ((eb["x1"] + eb["x2"]) / 2.0, ye, eb["y1"])
+        c_ms = ((eb["x1"] + eb["x2"]) / 2.0, ye, eb["y2"])
+        r_n = (rs["x"], yr, rs["y1"])
+        r_s = (rs["x"], yr, rs["y2"])
+
+        run = rs["x"] - eb["x1"]
+        rise = yr - ye
+        hyp = math.hypot(run, rise)
+        ny_up = round(run / hyp, 4)
+        nh_out = round(rise / hyp, 4)
+
+        # Versant Nord (2 triangles symétriques)
+        n_north = (0.0, ny_up, -nh_out)
+        slopes.add_tri(c_ne, c_mn, r_n, n_north)
+        slopes.add_tri(c_mn, c_nw, r_n, n_north)
+        # Versant Sud (2 triangles symétriques)
+        n_south = (0.0, ny_up, nh_out)
+        slopes.add_tri(c_sw, c_ms, r_s, n_south)
+        slopes.add_tri(c_ms, c_se, r_s, n_south)
+        # Versant Ouest (trapèze)
+        slopes.add_quad(c_nw, c_sw, r_s, r_n, (-nh_out, ny_up, 0.0))
+        # Versant Est (trapèze)
+        slopes.add_quad(c_se, c_ne, r_n, r_s, (nh_out, ny_up, 0.0))
+
+        # 4 arêtiers + faîtage central en tuiles faîtières
+        ridges = get_part("Toiture_Aretiers_Faitage", "roof_ridge")
+        ridges.add_beam_3d(c_nw, r_n, 0.055, 0.055)
+        ridges.add_beam_3d(c_ne, r_n, 0.055, 0.055)
+        ridges.add_beam_3d(c_se, r_s, 0.055, 0.055)
+        ridges.add_beam_3d(c_sw, r_s, 0.055, 0.055)
+        ridges.add_beam_3d(r_n, r_s, 0.06, 0.06)
+
+        # Souche de cheminée maçonnée Ouest + couronnement + 2 mitrons
+        if "chimney_west" in rf:
+            ch = rf["chimney_west"]
+            ch_body = get_part("Toiture_Cheminee_Souche", "wall_ext")
+            ch_body.add_aabb_plan(ch["x1"], ch["y1"], ch["x2"], ch["y2"], ch["z_base"], ch["z_top"])
+            ch_cap = get_part("Toiture_Cheminee_Mitrons", "roof_ridge")
+            ch_cap.add_aabb_plan(ch["x1"] - 0.04, ch["y1"] - 0.04, ch["x2"] + 0.04, ch["y2"] + 0.04, ch["z_top"], ch["z_top"] + 0.06)
+            cx_m = (ch["x1"] + ch["x2"]) / 2.0
+            for py_off in (-0.16, 0.16):
+                cy_m = (ch["y1"] + ch["y2"]) / 2.0 + py_off
+                ch_cap.add_aabb_plan(cx_m - 0.08, cy_m - 0.08, cx_m + 0.08, cy_m + 0.08, ch["z_top"] + 0.06, ch["pots_z_top"])
+
+        # Sortie de toit métallique Est (conduit de fumée + chapeau)
+        if "flue_east" in rf:
+            fl = rf["flue_east"]
+            hs = fl["half_size"]
+            fl_part = get_part("Toiture_Conduit_Est", "zinc_metal")
+            fl_part.add_aabb_plan(fl["x"] - hs, fl["y"] - hs, fl["x"] + hs, fl["y"] + hs, fl["z_base"], fl["z_top"])
+            fl_part.add_aabb_plan(fl["x"] - hs * 1.45, fl["y"] - hs * 1.45, fl["x"] + hs * 1.45, fl["y"] + hs * 1.45, fl["z_top"], fl["z_top"] + 0.05)
 
     return [p for p in parts.values() if p.indices]
 
@@ -841,7 +981,7 @@ def write_dxf(data: dict, dxf_path: Path):
         ("RDC_PIECES", 3), ("RDC_MOBILIER", 30), ("RDC_TEXTES", 2), ("RDC_COTES", 1),
         ("ETAGE_MURS_EXT", 7), ("ETAGE_CLOISONS", 8), ("ETAGE_MENUISERIES", 4),
         ("ETAGE_PIECES", 3), ("ETAGE_MOBILIER", 30), ("ETAGE_TEXTES", 2), ("ETAGE_COTES", 1),
-        ("ESCALIER", 6),
+        ("ESCALIER", 6), ("TOITURE", 32),
     ]
 
     # HEADER + TABLES (AC1009 / DXF R12 — compatibilité 100% tous logiciels CAO)
@@ -971,6 +1111,36 @@ def write_dxf(data: dict, dxf_path: Path):
         dxf_line(cl, ox + 9.25, 0.0, ox + 9.55, 0.0)
         dxf_line(cl, ox + 9.25, H, ox + 9.55, H)
         dxf_text(cl, ox + 9.58, H / 2.0, 0.18, "9.16 m")
+
+    # Plan de toiture 4 pans à ox = 25.00 m
+    if "roof" in data:
+        rox = 25.00
+        rf = data["roof"]
+        eb = rf["eaves_bounds"]
+        rs = rf["ridge_segment"]
+        dxf_text("TOITURE", rox, H + 0.90, 0.30, "VILLA ELISE - PLAN DE TOITURE 4 PANS")
+        # Emprise façades R+1 sous toiture
+        dxf_rect_poly("ETAGE_MURS_EXT", [(rox, 0.0), (rox + 8.96, 0.0), (rox + 8.96, H), (rox, H)])
+        # Contour égout de toiture (débord 38 cm)
+        c_nw = (rox + eb["x1"], H - eb["y1"])
+        c_ne = (rox + eb["x2"], H - eb["y1"])
+        c_se = (rox + eb["x2"], H - eb["y2"])
+        c_sw = (rox + eb["x1"], H - eb["y2"])
+        r_n = (rox + rs["x"], H - rs["y1"])
+        r_s = (rox + rs["x"], H - rs["y2"])
+        dxf_rect_poly("TOITURE", [c_nw, c_ne, c_se, c_sw])
+        # 4 arêtiers + faîtage
+        dxf_line("TOITURE", *c_nw, *r_n)
+        dxf_line("TOITURE", *c_ne, *r_n)
+        dxf_line("TOITURE", *c_se, *r_s)
+        dxf_line("TOITURE", *c_sw, *r_s)
+        dxf_line("TOITURE", *r_n, *r_s)
+        if "chimney_west" in rf:
+            ch = rf["chimney_west"]
+            dxf_rect_poly("TOITURE", [
+                (rox + ch["x1"], H - ch["y1"]), (rox + ch["x2"], H - ch["y1"]),
+                (rox + ch["x2"], H - ch["y2"]), (rox + ch["x1"], H - ch["y2"]),
+            ])
 
     add(0, "ENDSEC")
     add(0, "EOF")
@@ -1144,9 +1314,9 @@ if not os.path.exists(glb_path):
 
 bpy.ops.import_scene.gltf(filepath=glb_path)
 
-# Organisation en collections Blender propres (RDC / 1er Étage / Extérieur)
+# Organisation en collections Blender propres (RDC / 1er Étage / Toiture / Extérieur)
 cols = {}
-for cname in ("0_Rez_de_chaussee", "1_Premier_etage", "2_Exterieur"):
+for cname in ("0_Rez_de_chaussee", "1_Premier_etage", "2_Toiture", "3_Exterieur"):
     col = bpy.data.collections.get(cname) or bpy.data.collections.new(cname)
     if col.name not in bpy.context.scene.collection.children:
         bpy.context.scene.collection.children.link(col)
@@ -1158,31 +1328,59 @@ for obj in list(bpy.context.scene.objects):
         target = cols["0_Rez_de_chaussee"]
     elif obj.name.startswith("Etage_"):
         target = cols["1_Premier_etage"]
+    elif obj.name.startswith("Toiture_"):
+        target = cols["2_Toiture"]
     elif obj.name.startswith("Ext_"):
-        target = cols["2_Exterieur"]
+        target = cols["3_Exterieur"]
     if target:
         for c in list(obj.users_collection):
             c.objects.unlink(obj)
         target.objects.link(obj)
 
-print("Villa Elise importée et classée en collections RDC / 1er Étage / Extérieur !")
+print("Villa Elise importée et classée en collections RDC / 1er Étage / Toiture / Extérieur !")
 '''
 
-README_MD = """# Villa Elise — Pack Architectural & 3D Open-Standard
+README_MD = """# Villa Elise — Modèle Architectural 3D (avec Toiture 4 pans), CAO 2D & BIM-lite
 
-Reconstruction géométrique calibrée (échelle `1 unité = 1,00 m`, précision `< 2 cm`) à partir du projet HomeByMe **Villa Elise** (`16243071` / `AA7995ED-D944-4F14-9AF3-A51A2390B40B`).
+Reconstruction géométrique ouverte à l'échelle métrique exacte (`1 unité = 1,00 m`, emprise bâtie `8,96 m × 9,16 m`, toiture 4 pans en pavillon `9,72 m × 9,92 m` culminant à `8,15 m` au faîtage, 2 niveaux, ~`134 m²`) à partir du projet HomeByMe **Villa Elise** (`#16243071`) et des vues extérieures réelles.
 
-## Contenu du pack
+👉 **[Ouvrir le studio 3D isométrique / 2D en ligne (GitHub Pages)](https://waekh.github.io/villaelise/)**
+
+## Modélisation 3D isométrique (Toiture 4 pans & Coupes par niveau)
+
+| Façade Nord-Ouest (Garage, Balcon, Porche & Toiture 4 pans) | Façade Sud-Est (Jardin & Toiture 4 pans) |
+| :---: | :---: |
+| ![Vue isométrique Nord-Ouest](./iso/iso-maison-nord-ouest.png) | ![Vue isométrique Sud-Est](./iso/iso-maison-sud-est.png) |
+
+### Vue éclatée (RDC · 1er étage · Toiture 4 pans)
+![Vue isométrique éclatée](./iso/iso-eclate.png)
+
+### Coupes isométriques intérieures (RDC & 1er étage)
+![Planche coupes isométriques RDC et 1er étage](./iso/iso-planche.png)
+
+## Aperçu des plans 2D vectoriels
+
+| Rez-de-chaussée (`0`) | 1er étage (`1`) |
+| :---: | :---: |
+| ![Plan Rez-de-chaussée](./villa-elise-rdc.svg) | ![Plan 1er étage](./villa-elise-etage.svg) |
+
+---
+
+## Contenu du dépôt
 
 | Fichier | Format | Logiciels compatibles & Usage |
 |---|---|---|
-| `villa-elise.glb` | **glTF 2.0 Binaire** (PBR) | **Blender**, **SketchUp**, **Three.js**, **Home Assistant Floor3D**, Godot/Unity/Unreal, Visionneuse 3D Windows/macOS |
-| `villa-elise.obj` + `villa-elise.mtl` | **Wavefront OBJ + MTL** | **Sweet Home 3D**, **SketchUp**, **FreeCAD**, Cinema4D, 3ds Max, Archicad |
-| `villa-elise-plans.dxf` | **AutoCAD DXF (R12, mètres)** | **AutoCAD**, **DraftSight**, **FreeCAD**, **LibreCAD**, **QCAD**, Revit (calques séparés RDC & Étage, murs, cloisons, menuiseries, mobilier, cotes) |
-| `villa-elise-rdc.svg` | **SVG Vectoriel coté** | **Home Assistant (`ha-floorplan`)**, Inkscape, Illustrator, impression haute définition (chaque pièce possède son attribut `id="room-rdc-..."`) |
-| `villa-elise-etage.svg` | **SVG Vectoriel coté** | **Home Assistant (`ha-floorplan`)**, Inkscape, Illustrator, impression haute définition (`id="room-r1-..."`) |
-| `villa-elise.json` | **JSON BIM-lite structuré** | Exploitation programmatique (coordonnées exactes des murs, ouvertures avec allèges/linteaux, polygones des 18 zones, escalier, mobilier et catalogue des 42 produits) |
-| `import_blender.py` | **Script Python Blender** | Importe `villa-elise.glb` et range automatiquement chaque élément dans les collections `0_Rez_de_chaussee`, `1_Premier_etage` et `2_Exterieur` |
+| [`index.html`](./index.html) | **Application Web 3D/2D autonome** | Studio WebGL interactif (projection isométrique orthographique / perspective, affichage/masquage de la toiture 4 pans, vue éclatée, transparence des murs, plans 2D cotés, métrés et export 1 clic). |
+| [`villa-elise.glb`](./villa-elise.glb) | **glTF 2.0 Binaire** (PBR) | **Blender**, **SketchUp**, **Three.js**, **Home Assistant (`floor3d-card`)**, Godot/Unity/Unreal, Visionneuse 3D Windows/macOS. Inclut la toiture 4 pans, souche de cheminée double, conduit Est, balcon et poteau du porche. |
+| [`villa-elise.obj`](./villa-elise.obj) + [`villa-elise.mtl`](./villa-elise.mtl) | **Wavefront OBJ + MTL** | **Sweet Home 3D**, **SketchUp**, **FreeCAD**, Cinema4D, 3ds Max, Archicad. |
+| [`villa-elise-plans.dxf`](./villa-elise-plans.dxf) | **AutoCAD DXF (R12, mètres)** | **AutoCAD**, **DraftSight**, **FreeCAD**, **LibreCAD**, **QCAD**, Revit (plans RDC, 1er étage et plan de toiture 4 pans sur 16 calques séparés). |
+| [`villa-elise-rdc.svg`](./villa-elise-rdc.svg) | **SVG Vectoriel coté** | **Home Assistant (`ha-floorplan`)**, Inkscape, Illustrator (`id="room-rdc-..."`). |
+| [`villa-elise-etage.svg`](./villa-elise-etage.svg) | **SVG Vectoriel coté** | **Home Assistant (`ha-floorplan`)**, Inkscape, Illustrator (`id="room-r1-..."`). |
+| [`villa-elise.json`](./villa-elise.json) | **JSON BIM-lite structuré** | Coordonnées métriques des murs, des 25 ouvertures, de la toiture 4 pans (pente 30°, débords 38 cm, cheminée double, conduit), du balcon, des 18 zones et des 42 équipements. |
+| [`import_blender.py`](./import_blender.py) | **Script Python Blender** | Importe `villa-elise.glb` dans Blender et classe les objets en collections `0_Rez_de_chaussee`, `1_Premier_etage`, `2_Toiture`, `3_Exterieur`. |
+| [`generate_villa_elise.py`](./generate_villa_elise.py) | **Générateur Python 3** | Régénère tous les formats (`python3 generate_villa_elise.py`). |
+| [`render_isometric.py`](./render_isometric.py) | **Moteur de rendu isométrique** | Régénère toutes les vues PNG haute définition du dossier [`iso/`](./iso/). |
+| [`villa-elise-pack.zip`](./villa-elise-pack.zip) | **Archive ZIP** | Pack regroupant tous les fichiers exportés. |
 """
 
 

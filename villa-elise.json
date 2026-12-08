@@ -11,7 +11,7 @@
     "envelope": {
       "width_x": 8.96,
       "depth_y": 9.16,
-      "total_height_z": 5.4
+      "total_height_z": 8.28
     },
     "reported_total_surface_m2": 134.0
   },
@@ -2052,5 +2052,60 @@
       "qty": 4,
       "category": "Décoration"
     }
-  ]
+  ],
+  "roof": {
+    "type": "hipped_4_slopes",
+    "label": "Toiture 4 pans en pavillon (tuiles mécaniques brun-ardoise)",
+    "overhang": 0.38,
+    "fascia_bottom_z": 5.2,
+    "eaves_z": 5.34,
+    "ridge_z": 8.15,
+    "pitch_deg": 30.0,
+    "eaves_bounds": {
+      "x1": -0.38,
+      "y1": -0.38,
+      "x2": 9.34,
+      "y2": 9.54
+    },
+    "ridge_segment": {
+      "x": 4.48,
+      "y1": 4.48,
+      "y2": 4.68
+    },
+    "chimney_west": {
+      "x1": 2.35,
+      "y1": 4.85,
+      "x2": 2.88,
+      "y2": 5.55,
+      "z_base": 6.2,
+      "z_top": 7.92,
+      "pots_z_top": 8.26,
+      "num_pots": 2
+    },
+    "flue_east": {
+      "x": 6.75,
+      "y": 3.55,
+      "half_size": 0.08,
+      "z_base": 6.2,
+      "z_top": 7.82
+    }
+  },
+  "exterior_features": {
+    "porch_column": {
+      "x": 0.2,
+      "y": 0.2,
+      "half_size": 0.11,
+      "z_bottom": 0.0,
+      "z_top": 2.5
+    },
+    "north_balcony": {
+      "x1": 5.45,
+      "y1": -0.78,
+      "x2": 7.85,
+      "y2": 0.0,
+      "slab_z1": 2.54,
+      "slab_z2": 2.7,
+      "railing_z_top": 3.62
+    }
+  }
 }

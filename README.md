@@ -1,18 +1,20 @@
-# Villa Elise — Modèle Architectural 3D, CAO 2D & BIM-lite
+# Villa Elise — Modèle Architectural 3D (avec Toiture 4 pans), CAO 2D & BIM-lite
 
-Reconstruction géométrique ouverte à l'échelle métrique exacte (`1 unité = 1,00 m`, emprise `8,96 m × 9,16 m`, 2 niveaux, ~`134 m²`) à partir du projet HomeByMe **Villa Elise** (`#16243071` / `AA7995ED-D944-4F14-9AF3-A51A2390B40B`).
+Reconstruction géométrique ouverte à l'échelle métrique exacte (`1 unité = 1,00 m`, emprise bâtie `8,96 m × 9,16 m`, toiture 4 pans en pavillon `9,72 m × 9,92 m` culminant à `8,15 m` au faîtage, 2 niveaux, ~`134 m²`) à partir du projet HomeByMe **Villa Elise** (`#16243071`) et des vues extérieures réelles.
 
 👉 **[Ouvrir le studio 3D isométrique / 2D en ligne (GitHub Pages)](https://waekh.github.io/villaelise/)**
 
-## Modélisation 3D isométrique
+## Modélisation 3D isométrique (Toiture 4 pans & Coupes par niveau)
 
-| Façade Nord-Ouest (Garage & Porche) | Façade Sud-Est (Jardin) |
+| Façade Nord-Ouest (Garage, Balcon, Porche & Toiture 4 pans) | Façade Sud-Est (Jardin & Toiture 4 pans) |
 | :---: | :---: |
 | ![Vue isométrique Nord-Ouest](./iso/iso-maison-nord-ouest.png) | ![Vue isométrique Sud-Est](./iso/iso-maison-sud-est.png) |
 
-![Planche coupes isométriques RDC et 1er étage](./iso/iso-planche.png)
+### Vue éclatée (RDC · 1er étage · Toiture 4 pans)
+![Vue isométrique éclatée](./iso/iso-eclate.png)
 
-*(Généré par [`render_isometric.py`](./render_isometric.py) en projection orthographique isométrique vraie 45° / 35,264° : [`iso-maison-nord-ouest.png`](./iso/iso-maison-nord-ouest.png), [`iso-maison-sud-est.png`](./iso/iso-maison-sud-est.png), [`iso-rdc.png`](./iso/iso-rdc.png), [`iso-etage.png`](./iso/iso-etage.png), [`iso-planche.png`](./iso/iso-planche.png)).*
+### Coupes isométriques intérieures (RDC & 1er étage)
+![Planche coupes isométriques RDC et 1er étage](./iso/iso-planche.png)
 
 ## Aperçu des plans 2D vectoriels
 
@@ -26,32 +28,14 @@ Reconstruction géométrique ouverte à l'échelle métrique exacte (`1 unité =
 
 | Fichier | Format | Logiciels compatibles & Usage |
 |---|---|---|
-| [`index.html`](./index.html) | **Application Web 3D/2D autonome** | Studio WebGL interactif (orbite 3D, isolation RDC/Étage, vue éclatée, transparence des murs, inspection des pièces, métrés et export en 1 clic). Ouvrable localement ou via GitHub Pages. |
-| [`villa-elise.glb`](./villa-elise.glb) | **glTF 2.0 Binaire** (PBR) | **Blender**, **SketchUp**, **Three.js**, **Home Assistant (`floor3d-card`)**, Godot/Unity/Unreal, Visionneuse 3D Windows/macOS. |
+| [`index.html`](./index.html) | **Application Web 3D/2D autonome** | Studio WebGL interactif (projection isométrique orthographique / perspective, affichage/masquage de la toiture 4 pans, vue éclatée, transparence des murs, plans 2D cotés, métrés et export 1 clic). |
+| [`villa-elise.glb`](./villa-elise.glb) | **glTF 2.0 Binaire** (PBR) | **Blender**, **SketchUp**, **Three.js**, **Home Assistant (`floor3d-card`)**, Godot/Unity/Unreal, Visionneuse 3D Windows/macOS. Inclut la toiture 4 pans, souche de cheminée double, conduit Est, balcon et poteau du porche. |
 | [`villa-elise.obj`](./villa-elise.obj) + [`villa-elise.mtl`](./villa-elise.mtl) | **Wavefront OBJ + MTL** | **Sweet Home 3D**, **SketchUp**, **FreeCAD**, Cinema4D, 3ds Max, Archicad. |
-| [`villa-elise-plans.dxf`](./villa-elise-plans.dxf) | **AutoCAD DXF (R12, mètres)** | **AutoCAD**, **DraftSight**, **FreeCAD**, **LibreCAD**, **QCAD**, Revit (15 calques séparés : murs porteurs, cloisons, menuiseries, pièces, mobilier, escalier, cotes). |
-| [`villa-elise-rdc.svg`](./villa-elise-rdc.svg) | **SVG Vectoriel coté** | **Home Assistant (`ha-floorplan`)**, Inkscape, Illustrator (`id="room-rdc-..."` sur chaque pièce). |
-| [`villa-elise-etage.svg`](./villa-elise-etage.svg) | **SVG Vectoriel coté** | **Home Assistant (`ha-floorplan`)**, Inkscape, Illustrator (`id="room-r1-..."` sur chaque pièce). |
-| [`villa-elise.json`](./villa-elise.json) | **JSON BIM-lite structuré** | Coordonnées métriques de tous les murs, des 25 ouvertures (largeur, allège, linteau), polygones des 18 zones, escalier, mobilier et catalogue des 42 équipements. |
-| [`import_blender.py`](./import_blender.py) | **Script Python Blender** | Importe `villa-elise.glb` dans Blender 3.x / 4.x et classe automatiquement les objets dans les collections `0_Rez_de_chaussee`, `1_Premier_etage` et `2_Exterieur`. |
-| [`generate_villa_elise.py`](./generate_villa_elise.py) | **Générateur Python 3** | Script source permettant de modifier n'importe quelle cote/hauteur et de régénérer tous les formats (`python3 generate_villa_elise.py`). |
-| [`villa-elise-pack.zip`](./villa-elise-pack.zip) | **Archive ZIP** | Pack regroupant tous les fichiers ci-dessus. |
-
----
-
-## Métrés par niveau
-
-### Rez-de-chaussée (`z = 0,00 m`, HSP `2,50 m`)
-* **Garage / Atelier aménagé** : `19,17 m²` au sol (`21,50 m²` de murs) + dressings Nord (`1,90 m²`) et Sud (`1,60 m²`)
-* **Entrée & Dégagement** : `12,99 m²` au sol (`39,73 m²` de murs) + placard entrée (`0,90 m²`)
-* **Suite RDC** : `9,41 m²` au sol (`29,13 m²` de murs) + WC indépendant (`0,80 m²`)
-* **Buanderie** : `6,87 m²` au sol (`21,40 m²` de murs)
-* **Cuisine RDC** : `6,55 m²` au sol (`21,06 m²` de murs)
-* **Coin salon RDC** : `4,70 m²` au sol (`9,46 m²` de murs)
-
-### 1er étage (`z = 2,70 m`, HSP `2,50 m`, dalle `0,20 m`)
-* **Séjour & Salle à manger (`Living room`)** : `20,51 m²` au sol (`32,15 m²` de murs) + volume technique (`0,90 m²`)
-* **Cuisine principale & Dégagement (`Kitchen`)** : `14,36 m²` au sol (`45,91 m²` de murs)
-* **Chambre parentale (`Bedroom`)** : `13,62 m²` au sol (`26,97 m²` de murs) + dressing Est (`1,20 m²`)
-* **Bureau / Chambre 2 (`Kitchen 2`)** : `11,34 m²` au sol (`29,92 m²` de murs)
-* **Salle de bain (`Bathroom`)** : `4,40 m²` au sol (`21,80 m²` de murs) + WC indépendant (`1,00 m²`)
+| [`villa-elise-plans.dxf`](./villa-elise-plans.dxf) | **AutoCAD DXF (R12, mètres)** | **AutoCAD**, **DraftSight**, **FreeCAD**, **LibreCAD**, **QCAD**, Revit (plans RDC, 1er étage et plan de toiture 4 pans sur 16 calques séparés). |
+| [`villa-elise-rdc.svg`](./villa-elise-rdc.svg) | **SVG Vectoriel coté** | **Home Assistant (`ha-floorplan`)**, Inkscape, Illustrator (`id="room-rdc-..."`). |
+| [`villa-elise-etage.svg`](./villa-elise-etage.svg) | **SVG Vectoriel coté** | **Home Assistant (`ha-floorplan`)**, Inkscape, Illustrator (`id="room-r1-..."`). |
+| [`villa-elise.json`](./villa-elise.json) | **JSON BIM-lite structuré** | Coordonnées métriques des murs, des 25 ouvertures, de la toiture 4 pans (pente 30°, débords 38 cm, cheminée double, conduit), du balcon, des 18 zones et des 42 équipements. |
+| [`import_blender.py`](./import_blender.py) | **Script Python Blender** | Importe `villa-elise.glb` dans Blender et classe les objets en collections `0_Rez_de_chaussee`, `1_Premier_etage`, `2_Toiture`, `3_Exterieur`. |
+| [`generate_villa_elise.py`](./generate_villa_elise.py) | **Générateur Python 3** | Régénère tous les formats (`python3 generate_villa_elise.py`). |
+| [`render_isometric.py`](./render_isometric.py) | **Moteur de rendu isométrique** | Régénère toutes les vues PNG haute définition du dossier [`iso/`](./iso/). |
+| [`villa-elise-pack.zip`](./villa-elise-pack.zip) | **Archive ZIP** | Pack regroupant tous les fichiers exportés. |

@@ -93,6 +93,10 @@
         <button onclick="setIsoAngle('SE')" class="px-2 py-1 rounded-md border border-[var(--border)] hover:bg-[var(--secondary)] cursor-pointer" title="Sud-Est (façade jardin)">SE</button>
         <button onclick="setIsoAngle('SO')" class="px-2 py-1 rounded-md border border-[var(--border)] hover:bg-[var(--secondary)] cursor-pointer" title="Sud-Ouest">SO</button>
         <label class="flex items-center gap-1.5 cursor-pointer select-none ml-1">
+          <input id="chk-roof" type="checkbox" checked onchange="toggle3DOption()" class="accent-[var(--primary)]" />
+          <span>Toiture</span>
+        </label>
+        <label class="flex items-center gap-1.5 cursor-pointer select-none">
           <input id="chk-xray" type="checkbox" onchange="toggle3DOption()" class="accent-[var(--primary)]" />
           <span>Transparence</span>
         </label>
@@ -393,29 +397,51 @@ const VILLA_DATA = {
     { brand: "Duehome", name: "Chaise de bureau Freshchair", qty: 1, category: "Mobilier" },
     { brand: "Sony / Samsung", name: "TV 55\" 4K Bravia KD55X89J & Smart TV 55\" Series 6", qty: 2, category: "Multimédia" },
     { brand: "Alinea / Sklum / CB2 / Crate&Barrel", name: "Décoration, rideau bambou Cirkel, plantes & cadres (10 réf.)", qty: 10, category: "Décoration" }
-  ]
+  ],
+  roof: {
+    type: "hipped_4_slopes",
+    overhang: 0.38, fascia_bottom_z: 5.20, eaves_z: 5.34, ridge_z: 8.15, pitch_deg: 30.0,
+    eaves_bounds: { x1: -0.38, y1: -0.38, x2: 9.34, y2: 9.54 },
+    ridge_segment: { x: 4.48, y1: 4.48, y2: 4.68 },
+    chimney_west: { x1: 2.35, y1: 4.85, x2: 2.88, y2: 5.55, z_base: 6.20, z_top: 7.92, pots_z_top: 8.26 },
+    flue_east: { x: 6.75, y: 3.55, half_size: 0.08, z_base: 6.20, z_top: 7.82 }
+  },
+  exterior_features: {
+    porch_column: { x: 0.20, y: 0.20, half_size: 0.11, z_bottom: 0.00, z_top: 2.50 },
+    north_balcony: { x1: 5.45, y1: -0.78, x2: 7.85, y2: 0.00, slab_z1: 2.54, slab_z2: 2.70, railing_z_top: 3.62 }
+  }
 };
 
 const MATERIALS = {
-  wall_ext:    { rgba: [0.93, 0.92, 0.90, 1.0], roughness: 0.85, metallic: 0.0 },
+  wall_ext:    { rgba: [0.93, 0.91, 0.87, 1.0], roughness: 0.85, metallic: 0.0 },
   wall_int:    { rgba: [0.97, 0.96, 0.94, 1.0], roughness: 0.80, metallic: 0.0 },
   slab_rdc:    { rgba: [0.86, 0.84, 0.80, 1.0], roughness: 0.75, metallic: 0.0 },
   slab_etage:  { rgba: [0.83, 0.72, 0.56, 1.0], roughness: 0.65, metallic: 0.0 },
   driveway:    { rgba: [0.45, 0.46, 0.47, 1.0], roughness: 0.95, metallic: 0.0 },
   frame_dark:  { rgba: [0.18, 0.19, 0.21, 1.0], roughness: 0.45, metallic: 0.2 },
   door_panel:  { rgba: [0.88, 0.86, 0.83, 1.0], roughness: 0.55, metallic: 0.0 },
-  garage_door: { rgba: [0.82, 0.83, 0.85, 1.0], roughness: 0.50, metallic: 0.15 },
+  garage_door: { rgba: [0.88, 0.89, 0.90, 1.0], roughness: 0.50, metallic: 0.15 },
   glass:       { rgba: [0.58, 0.78, 0.92, 0.35], roughness: 0.10, metallic: 0.05 },
   stair_wood:  { rgba: [0.84, 0.74, 0.58, 1.0], roughness: 0.55, metallic: 0.0 },
   furn_wood:   { rgba: [0.55, 0.39, 0.25, 1.0], roughness: 0.60, metallic: 0.0 },
   furn_dark:   { rgba: [0.20, 0.20, 0.22, 1.0], roughness: 0.50, metallic: 0.05 },
   furn_soft:   { rgba: [0.86, 0.84, 0.81, 1.0], roughness: 0.85, metallic: 0.0 },
-  sanitary:    { rgba: [0.97, 0.98, 0.99, 1.0], roughness: 0.25, metallic: 0.0 }
+  sanitary:    { rgba: [0.97, 0.98, 0.99, 1.0], roughness: 0.25, metallic: 0.0 },
+  roof_tile:   { rgba: [0.33, 0.26, 0.24, 1.0], roughness: 0.78, metallic: 0.02 },
+  roof_ridge:  { rgba: [0.42, 0.33, 0.30, 1.0], roughness: 0.72, metallic: 0.04 },
+  zinc_metal:  { rgba: [0.62, 0.65, 0.68, 1.0], roughness: 0.38, metallic: 0.65 }
 };
 
 // ---------------- 3D MESH GENERATOR (Identical to Python pipeline) ----------------
 function createPart(name, material, levelTag, isFurn, isWall) {
   return { name, material, levelTag, isFurn: !!isFurn, isWall: !!isWall, positions: [], normals: [], indices: [] };
+}
+
+function addTri(part, p0, p1, p2, n) {
+  const b = part.positions.length / 3;
+  part.positions.push(...p0, ...p1, ...p2);
+  part.normals.push(...n, ...n, ...n);
+  part.indices.push(b, b + 1, b + 2);
 }
 
 function addQuad(part, p0, p1, p2, p3, n) {
@@ -453,13 +479,24 @@ function addAABBPlan(part, x1, y1, x2, y2, z1, z2) {
     Math.min(x1,x2), Math.max(x1,x2), Math.min(z1,z2), Math.max(z1,z2), Math.min(y1,y2), Math.max(y1,y2));
 }
 
+function addBeam3D(part, pA, pB, hw = 0.055, hh = 0.055) {
+  const dx = pB[0]-pA[0], dy = pB[1]-pA[1], dz = pB[2]-pA[2];
+  const L = Math.hypot(dx, dy, dz);
+  if (L < 1e-4) return;
+  const u = [dx/L, dy/L, dz/L];
+  const vx = -u[2], vz = u[0], vl = Math.hypot(vx, vz);
+  const v = vl < 1e-4 ? [1,0,0] : [vx/vl, 0, vz/vl];
+  const w = [u[1]*v[2]-u[2]*v[1], u[2]*v[0]-u[0]*v[2], u[0]*v[1]-u[1]*v[0]];
+  addBoxLocal(part, pA, u, v, w, 0, L, -hw, hw, -hh, hh);
+}
+
 function build3DMeshes(data, explodeOffset = 0) {
   const parts = new Map();
   const getP = (name, mat, lvl, isFurn=false, isWall=false) => {
     if (!parts.has(name)) parts.set(name, createPart(name, mat, lvl, isFurn, isWall));
     return parts.get(name);
   };
-  const zShift = lvl => (lvl === "etage" ? explodeOffset : 0);
+  const zShift = lvl => (lvl === "toiture" ? 2.1 * explodeOffset : (lvl === "etage" ? explodeOffset : 0));
 
   const drive = getP("Ext_Allee_Parking", "driveway", "rdc");
   addAABBPlan(drive, 0.0, -3.40, 8.96, 0.0, -0.06, 0.0);
@@ -550,13 +587,97 @@ function build3DMeshes(data, explodeOffset = 0) {
     addAABBPlan(mp, fx.x, fx.y, fx.x + fx.w, fx.y + fx.d, z0, z0 + fx.h);
   }
 
+  if (data.exterior_features) {
+    const pc = data.exterior_features.porch_column;
+    if (pc) {
+      const colP = getP("RDC_Poteau_Porche", "wall_ext", "rdc", false, true);
+      addAABBPlan(colP, pc.x - pc.half_size, pc.y - pc.half_size, pc.x + pc.half_size, pc.y + pc.half_size, pc.z_bottom, pc.z_top);
+    }
+    const nb = data.exterior_features.north_balcony;
+    if (nb) {
+      const zeE = zShift("etage");
+      const bs = getP("Etage_Balcon_Dalle", "wall_ext", "etage");
+      addAABBPlan(bs, nb.x1, nb.y1, nb.x2, nb.y2, nb.slab_z1 + zeE, nb.slab_z2 + zeE);
+      const br = getP("Etage_Balcon_GardeCorps", "frame_dark", "etage");
+      const sb = nb.slab_z2 + zeE, rt = nb.railing_z_top + zeE;
+      for (const zb of [sb + 0.08, rt - 0.04]) {
+        addAABBPlan(br, nb.x1, nb.y1, nb.x2, nb.y1 + 0.04, zb, zb + 0.04);
+        addAABBPlan(br, nb.x1, nb.y1, nb.x1 + 0.04, nb.y2, zb, zb + 0.04);
+        addAABBPlan(br, nb.x2 - 0.04, nb.y1, nb.x2, nb.y2, zb, zb + 0.04);
+      }
+      for (let i = 0; i <= 15; i++) {
+        const bx = nb.x1 + i * (nb.x2 - nb.x1 - 0.03) / 15;
+        addAABBPlan(br, bx, nb.y1, bx + 0.03, nb.y1 + 0.03, sb, rt);
+      }
+      for (let i = 1; i < 4; i++) {
+        const by = nb.y1 + i * (nb.y2 - nb.y1) / 4;
+        addAABBPlan(br, nb.x1, by, nb.x1 + 0.03, by + 0.03, sb, rt);
+        addAABBPlan(br, nb.x2 - 0.03, by, nb.x2, by + 0.03, sb, rt);
+      }
+    }
+  }
+
+  if (data.roof) {
+    const rf = data.roof, eb = rf.eaves_bounds, rs = rf.ridge_segment;
+    const zr = zShift("toiture");
+    const zf = rf.fascia_bottom_z + zr, ye = rf.eaves_z + zr, yr = rf.ridge_z + zr;
+
+    const soff = getP("Toiture_SousFace_Bandeau", "wall_ext", "toiture");
+    addAABBPlan(soff, eb.x1, eb.y1, eb.x2, eb.y2, zf, ye);
+
+    const gut = getP("Toiture_Gouttieres", "zinc_metal", "toiture");
+    const go = 0.045;
+    addAABBPlan(gut, eb.x1 - go, eb.y1 - go, eb.x2 + go, eb.y1, ye - 0.06, ye + 0.02);
+    addAABBPlan(gut, eb.x1 - go, eb.y2, eb.x2 + go, eb.y2 + go, ye - 0.06, ye + 0.02);
+    addAABBPlan(gut, eb.x1 - go, eb.y1, eb.x1, eb.y2, ye - 0.06, ye + 0.02);
+    addAABBPlan(gut, eb.x2, eb.y1, eb.x2 + go, eb.y2, ye - 0.06, ye + 0.02);
+
+    const sl = getP("Toiture_Versants_Tuiles", "roof_tile", "toiture");
+    const cNW = [eb.x1, ye, eb.y1], cNE = [eb.x2, ye, eb.y1], cSE = [eb.x2, ye, eb.y2], cSW = [eb.x1, ye, eb.y2];
+    const cMN = [(eb.x1+eb.x2)/2, ye, eb.y1], cMS = [(eb.x1+eb.x2)/2, ye, eb.y2];
+    const rN = [rs.x, yr, rs.y1], rS = [rs.x, yr, rs.y2];
+    const run = rs.x - eb.x1, rise = yr - ye, hyp = Math.hypot(run, rise);
+    const nyU = run / hyp, nhO = rise / hyp;
+
+    addTri(sl, cNE, cMN, rN, [0, nyU, -nhO]);
+    addTri(sl, cMN, cNW, rN, [0, nyU, -nhO]);
+    addTri(sl, cSW, cMS, rS, [0, nyU, nhO]);
+    addTri(sl, cMS, cSE, rS, [0, nyU, nhO]);
+    addQuad(sl, cNW, cSW, rS, rN, [-nhO, nyU, 0]);
+    addQuad(sl, cSE, cNE, rN, rS, [nhO, nyU, 0]);
+
+    const rdg = getP("Toiture_Aretiers_Faitage", "roof_ridge", "toiture");
+    addBeam3D(rdg, cNW, rN); addBeam3D(rdg, cNE, rN);
+    addBeam3D(rdg, cSE, rS); addBeam3D(rdg, cSW, rS);
+    addBeam3D(rdg, rN, rS, 0.06, 0.06);
+
+    if (rf.chimney_west) {
+      const ch = rf.chimney_west;
+      const cb = getP("Toiture_Cheminee_Souche", "wall_ext", "toiture");
+      addAABBPlan(cb, ch.x1, ch.y1, ch.x2, ch.y2, ch.z_base + zr, ch.z_top + zr);
+      const cc = getP("Toiture_Cheminee_Mitrons", "roof_ridge", "toiture");
+      addAABBPlan(cc, ch.x1 - 0.04, ch.y1 - 0.04, ch.x2 + 0.04, ch.y2 + 0.04, ch.z_top + zr, ch.z_top + 0.06 + zr);
+      const cxM = (ch.x1 + ch.x2) / 2;
+      for (const pyOff of [-0.16, 0.16]) {
+        const cyM = (ch.y1 + ch.y2) / 2 + pyOff;
+        addAABBPlan(cc, cxM - 0.08, cyM - 0.08, cxM + 0.08, cyM + 0.08, ch.z_top + 0.06 + zr, ch.pots_z_top + zr);
+      }
+    }
+    if (rf.flue_east) {
+      const fl = rf.flue_east, hs = fl.half_size;
+      const fp = getP("Toiture_Conduit_Est", "zinc_metal", "toiture");
+      addAABBPlan(fp, fl.x - hs, fl.y - hs, fl.x + hs, fl.y + hs, fl.z_base + zr, fl.z_top + zr);
+      addAABBPlan(fp, fl.x - hs*1.45, fl.y - hs*1.45, fl.x + hs*1.45, fl.y + hs*1.45, fl.z_top + zr, fl.z_top + 0.05 + zr);
+    }
+  }
+
   return [...parts.values()].filter(p => p.indices.length > 0);
 }
 
 // ---------------- WEBGL 3D ORBIT VIEWER ----------------
 let gl = null, glProg = null, glBuffers = [];
 const ISO_PITCH = Math.atan(1 / Math.SQRT2); // 35.264° exact isometric elevation
-let state3D = { floor: "all", proj: "iso", xray: false, furn: true, yaw: -Math.PI * 0.75, pitch: ISO_PITCH, dist: 16.5, panX: 0, panY: 0 };
+let state3D = { floor: "all", proj: "iso", roof: true, xray: false, furn: true, yaw: -Math.PI * 0.75, pitch: ISO_PITCH, dist: 19.2, panX: 0, panY: 0 };
 
 function initWebGL() {
   const canvas = document.getElementById("glcanvas");
@@ -615,13 +736,14 @@ function rebuildGLBuffers() {
     gl.deleteBuffer(b.vbo); gl.deleteBuffer(b.nbo); gl.deleteBuffer(b.ibo);
   }
   glBuffers = [];
-  const explode = state3D.floor === "exploded" ? 2.4 : 0.0;
+  const explode = state3D.floor === "exploded" ? 2.6 : 0.0;
   const meshes = build3DMeshes(VILLA_DATA, explode);
   let triCount = 0;
 
   for (const m of meshes) {
     if (state3D.floor === "rdc" && m.levelTag !== "rdc") continue;
     if (state3D.floor === "etage" && m.levelTag !== "etage") continue;
+    if (m.levelTag === "toiture" && !state3D.roof) continue;
     if (!state3D.furn && m.isFurn) continue;
 
     const vbo = gl.createBuffer();
@@ -637,7 +759,7 @@ function rebuildGLBuffers() {
     gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(m.indices), gl.STATIC_DRAW);
 
     const baseRgba = [...MATERIALS[m.material].rgba];
-    if (state3D.xray && m.isWall) baseRgba[3] = 0.34;
+    if (state3D.xray && (m.isWall || m.levelTag === "toiture")) baseRgba[3] = 0.34;
     const transparent = baseRgba[3] < 0.99;
 
     glBuffers.push({ vbo, nbo, ibo, count: m.indices.length, rgba: baseRgba, transparent });
@@ -707,7 +829,7 @@ function drawGL() {
   gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
   gl.enable(gl.DEPTH_TEST);
 
-  const cy = state3D.floor === "etage" ? 3.8 : (state3D.floor === "exploded" ? 3.4 : 2.3);
+  const cy = state3D.floor === "etage" ? 3.8 : (state3D.floor === "exploded" ? (state3D.roof ? 5.2 : 3.6) : (state3D.roof && state3D.floor === "all" ? 3.3 : 2.3));
   const target = [4.48 + state3D.panX, cy + state3D.panY, 4.58];
   const cp = Math.cos(state3D.pitch), sp = Math.sin(state3D.pitch);
   const camDist = state3D.proj === "iso" ? 32.0 : state3D.dist;
@@ -803,6 +925,7 @@ function set3DFloor(fl) {
 }
 
 function toggle3DOption() {
+  state3D.roof = document.getElementById("chk-roof").checked;
   state3D.xray = document.getElementById("chk-xray").checked;
   state3D.furn = document.getElementById("chk-furn").checked;
   rebuildGLBuffers();
@@ -810,7 +933,7 @@ function toggle3DOption() {
 }
 
 function resetCamera() {
-  state3D.yaw = -Math.PI * 0.75; state3D.pitch = ISO_PITCH; state3D.dist = 16.5; state3D.panX = 0; state3D.panY = 0;
+  state3D.yaw = -Math.PI * 0.75; state3D.pitch = ISO_PITCH; state3D.dist = 19.2; state3D.panX = 0; state3D.panY = 0;
   drawGL();
 }
 

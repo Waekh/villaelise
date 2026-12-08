@@ -49,11 +49,13 @@ def level_of(part_name: str) -> str:
         return "rdc"
     if part_name.startswith("Etage_"):
         return "etage"
+    if part_name.startswith("Toiture_"):
+        return "toiture"
     return "ext"
 
 
 def collect_triangles(levels: set[str], cut_height: float | None, lift_etage: float = 0.0,
-                      terrain: bool = True):
+                      lift_roof: float = 0.0, terrain: bool = True):
     """Retourne (V[N,3,3], N[N,3], base_rgb[N,3], quad_id[N])."""
     meshes = gen.build_3d_meshes(gen.VILLA_DATA)
     elev = {lv["id"]: lv["elevation_z"] for lv in gen.VILLA_DATA["levels"]}
@@ -83,7 +85,9 @@ def collect_triangles(levels: set[str], cut_height: float | None, lift_etage: fl
         idx = np.array(part.indices, dtype=np.int64)
         if lv == "etage" and lift_etage:
             pos[:, 1] += lift_etage
-        if cut_height is not None and lv in ("rdc", "etage") and "Dalle" not in part.name:
+        elif lv == "toiture" and lift_roof:
+            pos[:, 1] += lift_roof
+        if cut_height is not None and lv in ("rdc", "etage") and "Dalle" not in part.name and "Balcon_Dalle" not in part.name:
             top = elev[lv] + cut_height + (lift_etage if lv == "etage" else 0.0)
             pos[:, 1] = np.minimum(pos[:, 1], top)
         push_part(pos, nrm, idx, gen.MATERIALS[part.material]["rgba"])
@@ -269,16 +273,22 @@ def room_labels(level: str, min_area: float = 2.0):
 
 
 def main():
-    print("Rendu iso-maison-nord-ouest.png ...")
-    V, N, C, Q = collect_triangles({"rdc", "etage"}, cut_height=None)
+    print("Rendu iso-maison-nord-ouest.png (avec toiture 4 pans) ...")
+    V, N, C, Q = collect_triangles({"rdc", "etage", "toiture"}, cut_height=None)
     render(V, N, C, Q, "NO", 1800,
            title="Villa Elise — vue isométrique Nord-Ouest",
-           subtitle="Façade garage & porche d'entrée · 8,96 × 9,16 m · R+1").save(OUT / "iso-maison-nord-ouest.png", optimize=True)
+           subtitle="Toiture 4 pans en pavillon (30°) · balcon, garage & porche d'entrée · 8,96 × 9,16 m").save(OUT / "iso-maison-nord-ouest.png", optimize=True)
 
-    print("Rendu iso-maison-sud-est.png ...")
+    print("Rendu iso-maison-sud-est.png (avec toiture 4 pans) ...")
     render(V, N, C, Q, "SE", 1800,
            title="Villa Elise — vue isométrique Sud-Est",
-           subtitle="Façade jardin · baies des chambres et de la suite").save(OUT / "iso-maison-sud-est.png", optimize=True)
+           subtitle="Toiture 4 pans, souche de cheminée double & façade jardin").save(OUT / "iso-maison-sud-est.png", optimize=True)
+
+    print("Rendu iso-eclate.png (RDC + 1er étage + Toiture) ...")
+    Ve, Ne, Ce, Qe = collect_triangles({"rdc", "etage", "toiture"}, cut_height=1.60, lift_etage=3.20, lift_roof=6.40)
+    render(Ve, Ne, Ce, Qe, "NO", 1700,
+           title="Villa Elise — axonométrie éclatée (RDC · 1er étage · Toiture 4 pans)",
+           subtitle="Niveaux séparés verticalement et murs coupés à 1,60 m pour lire la distribution sous toiture").save(OUT / "iso-eclate.png", optimize=True)
 
     print("Rendu iso-rdc.png ...")
     V, N, C, Q = collect_triangles({"rdc"}, cut_height=1.50)
@@ -293,7 +303,7 @@ def main():
     lab = [(n, a, p - np.array([0, 2.70, 0])) for n, a, p in room_labels("etage")]
     eta = render(V, N, C, Q, "NO", 1500, labels=lab,
                  title="1er étage — coupe isométrique",
-                 subtitle="Murs coupés à 1,50 m · trémie d'escalier visible")
+                 subtitle="Murs coupés à 1,50 m · trémie d'escalier & balcon visibles")
     eta.save(OUT / "iso-etage.png", optimize=True)
 
     print("Rendu iso-planche.png ...")
